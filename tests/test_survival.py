@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 from lifelines.datasets import load_rossi
 
-from agentic_ds import survival as sv
+from ai import survival as sv
 
 RNG = np.random.default_rng(11)
 

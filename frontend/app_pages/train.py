@@ -1,6 +1,6 @@
 import streamlit as st
 
-from agentic_ds.modeling import CLASSIFICATION_ZOO, REGRESSION_ZOO, train_leaderboard
+from ai.modeling import CLASSIFICATION_ZOO, REGRESSION_ZOO, train_leaderboard
 
 st.title("Train")
 

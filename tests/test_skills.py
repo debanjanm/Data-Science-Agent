@@ -3,7 +3,7 @@
     python -m tests.test_skills
 """
 
-from agentic_ds.skills import load_skills, skill_menu
+from ai.skills import load_skills, skill_menu
 
 
 def test_all_five_skills_load_with_required_fields():

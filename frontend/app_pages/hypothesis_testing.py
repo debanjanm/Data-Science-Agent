@@ -2,8 +2,8 @@ import json
 
 import streamlit as st
 
-from agentic_ds import stats_tests as sx
-from agentic_ds.ui_helpers import example_buttons, narrative_button
+from ai import stats_tests as sx
+from ui_helpers import example_buttons, narrative_button
 
 st.title("Hypothesis testing")
 st.caption("Pick a question shape and columns — assumptions get checked automatically, and the matching test runs.")

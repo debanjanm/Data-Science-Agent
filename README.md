@@ -5,7 +5,7 @@ UI: upload a CSV (or pick a built-in dataset), then either run AutoML
 (profiling, a trained-model leaderboard, predictions) or classical
 statistics (hypothesis testing, GLM, Bayesian modeling, time series,
 survival analysis) on it, with a chat copilot throughout. See
-[PLAN.md](PLAN.md) for the full product design and roadmap — all 8
+[docs/PLAN.md](docs/PLAN.md) for the full product design and roadmap — all 8
 planned phases are done.
 
 ## Run it
@@ -14,7 +14,7 @@ planned phases are done.
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-streamlit run streamlit_app.py
+scripts/run.sh            # or: cd frontend && streamlit run app.py
 ```
 
 Sectioned nav: **Data** (Upload & target, Data profile, Data prep) →
@@ -28,7 +28,7 @@ summary, every Statistics page's plain-English explanation, Copilot)
 activate if `OPENROUTER_API_KEY` is set (see `.env.example`) — everything
 else works without it. Copilot is a real tool-calling agent (26 tools —
 every hypothesis test, GLM, Bayesian, ARIMA, Cox, plus NL-to-SQL — guided
-by 5 `skills/*.md` playbooks), not just a SQL box.
+by 5 `ai/skills/*.md` playbooks), not just a SQL box.
 
 ## Self-check
 
@@ -44,4 +44,19 @@ python3 -m tests.test_survival
 python3 -m tests.test_agent_tools
 python3 -m tests.test_skills
 python3 -m tests.test_run_agent
+```
+
+Or everything at once: `pytest`.
+
+## Layout
+
+```
+ai/         analysis and agent code: AutoML, stats tests, GLM, Bayesian, time series, survival, SQL, agent tools
+  skills/   markdown playbooks the Copilot loads
+frontend/   Streamlit app (app.py, app_pages/, theme, .streamlit/)
+scripts/    run.sh
+tests/      one module per area; `pytest` runs all
+docs/       PLAN.md (product design and roadmap)
+artifacts/  generated output (git-ignored)
+data/       runtime database (git-ignored)
 ```

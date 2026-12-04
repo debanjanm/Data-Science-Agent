@@ -16,7 +16,7 @@ import pandas as pd
 import pymc as pm
 import arviz as az
 
-from agentic_ds.glm import detect_family
+from ai.glm import detect_family
 
 FAMILIES = ["linear", "logistic", "poisson"]
 

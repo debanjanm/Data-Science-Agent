@@ -4,7 +4,7 @@
     {
       "name": "agentic-ds",
       "runtimeExecutable": ".venv/bin/streamlit",
-      "runtimeArgs": ["run", "streamlit_app.py", "--server.headless", "true"],
+      "runtimeArgs": ["run", "frontend/app.py", "--server.headless", "true"],
       "port": 8501
     }
   ]

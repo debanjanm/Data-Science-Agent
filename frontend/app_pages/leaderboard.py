@@ -3,8 +3,8 @@ import pickle
 import pandas as pd
 import streamlit as st
 
-from agentic_ds.modeling import PARAM_GRIDS, feature_importance, score_pipeline, shap_importance, tune_model
-from agentic_ds.ui_helpers import narrative_button
+from ai.modeling import PARAM_GRIDS, feature_importance, score_pipeline, shap_importance, tune_model
+from ui_helpers import narrative_button
 
 st.title("Leaderboard")
 
