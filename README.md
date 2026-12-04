@@ -55,8 +55,25 @@ ai/         analysis and agent code: AutoML, stats tests, GLM, Bayesian, time se
   skills/   markdown playbooks the Copilot loads
 frontend/   Streamlit app (app.py, app_pages/, theme, .streamlit/)
 scripts/    run.sh
+evals/      benchmarks (python -m evals.automl_benchmark)
 tests/      one module per area; `pytest` runs all
 docs/       PLAN.md (product design and roadmap)
 artifacts/  generated output (git-ignored)
 data/       runtime database (git-ignored)
 ```
+
+## Evals
+
+`python -m evals.automl_benchmark` trains the full model zoo on four scikit-learn datasets and compares
+the best model with a trivial baseline (majority class, or predict-the-mean), averaged over 3 train/test splits
+(run 2026-12-04, no network or API key needed):
+
+| dataset | task | metric | best model (mean ± sd) | baseline |
+|---|---|---|---|---|
+| iris | classification | accuracy | 0.989 ± 0.016 | 0.333 |
+| wine | classification | accuracy | 1.000 ± 0.000 | 0.389 |
+| breast_cancer | classification | accuracy | 0.985 ± 0.004 | 0.632 |
+| diabetes | regression | R² | 0.404 ± 0.050 | -0.007 |
+
+The best model is picked on the same held-out split it is scored on, so these numbers are slightly optimistic.
+They show the leaderboard works on known data; they are not a claim about unseen datasets.
