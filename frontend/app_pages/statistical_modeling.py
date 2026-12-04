@@ -2,8 +2,8 @@ import json
 
 import streamlit as st
 
-from agentic_ds import glm
-from agentic_ds.ui_helpers import example_buttons, metric_row, narrative_button, target_predictor_family_picker
+from ai import glm
+from ui_helpers import example_buttons, metric_row, narrative_button, target_predictor_family_picker
 
 st.title("Statistical modeling (GLM)")
 st.caption("Pick a target and predictors — the family is auto-suggested from the target's shape, with real inference (p-values, CIs) on the output, not just predictions.")

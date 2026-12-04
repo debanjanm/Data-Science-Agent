@@ -1,7 +1,7 @@
 import pandas as pd
 import streamlit as st
 
-from agentic_ds.modeling import predict
+from ai.modeling import predict
 
 st.title("Predict")
 

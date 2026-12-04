@@ -26,21 +26,26 @@ what's already shown in the chat history.
 """
 
 import json
+from pathlib import Path
 
 import pandas as pd
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 from langchain_core.tools import tool
 
-from agentic_ds import bayesian as bys
-from agentic_ds import glm
-from agentic_ds import stats_tests as sx
-from agentic_ds import survival as sv
-from agentic_ds import timeseries as ts
-from agentic_ds.eda import correlation_matrix, detect_outliers, numeric_summary, schema_overview, top_value_counts
-from agentic_ds.skills import skill_menu
-from agentic_ds.sql_pipeline import nl_to_sql
+from ai import bayesian as bys
+from ai import glm
+from ai import stats_tests as sx
+from ai import survival as sv
+from ai import timeseries as ts
+from ai.eda import correlation_matrix, detect_outliers, numeric_summary, schema_overview, top_value_counts
+from ai.skills import skill_menu
+from ai.sql_pipeline import nl_to_sql
 
 MAX_TOOL_CALLS = 6
+
+
+ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_MEMORY_DB = str(ROOT / "data" / "agentic_ds.db")  # absolute: the UI runs from frontend/
 
 
 def _safe_json(fn) -> str:
@@ -54,7 +59,7 @@ def _safe_json(fn) -> str:
         return json.dumps({"error": str(e)})
 
 
-def build_tools(df: pd.DataFrame, source_label: str = "dataset", model=None, memory_db: str = "data/agentic_ds.db") -> list:
+def build_tools(df: pd.DataFrame, source_label: str = "dataset", model=None, memory_db: str = DEFAULT_MEMORY_DB) -> list:
     """Build the full Tool list bound to `df`. Pass `model` (a LangChain
     chat model) to include the NL-to-SQL tool — omitted (None) if no LLM
     is configured, since that specific tool needs one internally
@@ -301,7 +306,7 @@ def build_tools(df: pd.DataFrame, source_label: str = "dataset", model=None, mem
     return tools
 
 
-def run_agent(df: pd.DataFrame, source_label: str, model, question: str, memory_db: str = "data/agentic_ds.db") -> dict:
+def run_agent(df: pd.DataFrame, source_label: str, model, question: str, memory_db: str = DEFAULT_MEMORY_DB) -> dict:
     """One question in, one final answer out. Binds all tools above (plus
     `smart_sql_query`, since `model` is always given here) and the Phase 9b
     skill menu, then loops until the model stops requesting tools or

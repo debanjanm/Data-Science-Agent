@@ -6,8 +6,8 @@ target/predictor/family picker)."""
 
 import streamlit as st
 
-from agentic_ds.data_io import load_builtin
-from agentic_ds.llm import generate_narrative, narrative_available
+from ai.data_io import load_builtin
+from ai.llm import generate_narrative, narrative_available
 
 
 def metric_row(items: dict, help_text: dict | None = None) -> None:

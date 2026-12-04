@@ -10,7 +10,7 @@ out of sync with what actually gets fit.
 
 import pandas as pd
 
-from agentic_ds.eda import detect_outliers
+from ai.eda import detect_outliers
 
 HIGH_MISSING_PCT = 50.0
 HIGH_CARDINALITY_RATIO = 0.5

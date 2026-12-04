@@ -6,7 +6,7 @@
 import pandas as pd
 from sklearn.datasets import load_diabetes, load_iris
 
-from agentic_ds.modeling import CLASSIFICATION_ZOO, detect_task_type, feature_importance, predict, shap_importance, train_leaderboard, tune_model
+from ai.modeling import CLASSIFICATION_ZOO, detect_task_type, feature_importance, predict, shap_importance, train_leaderboard, tune_model
 
 
 def test_classification():

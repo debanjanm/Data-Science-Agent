@@ -4,8 +4,8 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from agentic_ds import bayesian as bys
-from agentic_ds.ui_helpers import example_buttons, metric_row, narrative_button, target_predictor_family_picker
+from ai import bayesian as bys
+from ui_helpers import example_buttons, metric_row, narrative_button, target_predictor_family_picker
 
 st.title("Bayesian modeling")
 st.caption("Same target+predictors shape as Statistical modeling, but the output is a full posterior — a distribution of plausible coefficient values, not a single point estimate.")

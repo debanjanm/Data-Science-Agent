@@ -3,8 +3,8 @@ import json
 import pandas as pd
 import streamlit as st
 
-from agentic_ds import timeseries as ts
-from agentic_ds.ui_helpers import metric_row, narrative_button
+from ai import timeseries as ts
+from ui_helpers import metric_row, narrative_button
 
 st.title("Time series")
 st.caption("Stationarity, decomposition, autocorrelation, and a small ARIMA fit + forecast.")
