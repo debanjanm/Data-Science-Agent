@@ -1,5 +1,7 @@
 # Agentic Data Science
 
+[![CI](https://github.com/debanjanm/Data-Science-Agent/actions/workflows/ci.yml/badge.svg)](https://github.com/debanjanm/Data-Science-Agent/actions/workflows/ci.yml)
+
 An agentic data science workbench for tabular data, through a Streamlit
 UI: upload a CSV (or pick a built-in dataset), then either run AutoML
 (profiling, a trained-model leaderboard, predictions) or classical
