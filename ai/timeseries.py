@@ -59,12 +59,20 @@ def check_stationarity(series: pd.Series) -> dict:
 
     return {
         "verdict": verdict,
-        "adf": {"statistic": round(float(adf_result.statistic), 4), "p_value": round(float(adf_result.pvalue), 4)},
-        "kpss": {"statistic": round(float(kpss_result.statistic), 4), "p_value": round(float(kpss_result.pvalue), 4)},
+        "adf": {
+            "statistic": round(float(adf_result.statistic), 4),
+            "p_value": round(float(adf_result.pvalue), 4),
+        },
+        "kpss": {
+            "statistic": round(float(kpss_result.statistic), 4),
+            "p_value": round(float(kpss_result.pvalue), 4),
+        },
     }
 
 
-def suggest_differencing_order(series: pd.Series, max_d: int = MAX_DIFFERENCING) -> tuple[int, list[dict]]:
+def suggest_differencing_order(
+    series: pd.Series, max_d: int = MAX_DIFFERENCING
+) -> tuple[int, list[dict]]:
     """Differences the series repeatedly, checking ADF each time, until it
     looks stationary or `max_d` is hit. Returns (d, the ADF check at each step).
     """
@@ -80,16 +88,20 @@ def suggest_differencing_order(series: pd.Series, max_d: int = MAX_DIFFERENCING)
 
 
 def decompose(series: pd.Series, period: int, model: str = "additive") -> pd.DataFrame:
+    """Split a series into trend, seasonal and residual components."""
     result = seasonal_decompose(series.dropna(), model=model, period=period)
-    return pd.DataFrame({
-        "observed": result.observed,
-        "trend": result.trend,
-        "seasonal": result.seasonal,
-        "residual": result.resid,
-    })
+    return pd.DataFrame(
+        {
+            "observed": result.observed,
+            "trend": result.trend,
+            "seasonal": result.seasonal,
+            "residual": result.resid,
+        }
+    )
 
 
 def autocorrelation(series: pd.Series, nlags: int = 24) -> pd.DataFrame:
+    """ACF and PACF values up to `nlags`."""
     series = series.dropna()
     nlags = min(nlags, len(series) // 2 - 1)
     acf_values = acf(series, nlags=nlags)
@@ -115,15 +127,18 @@ def whiteness_test(series: pd.Series, lags: int = 10) -> dict:
 
 
 def fit_arima(series: pd.Series, order: tuple[int, int, int], forecast_steps: int = 12) -> dict:
+    """Fit an ARIMA model and forecast `forecast_steps` ahead."""
     series = series.dropna()
     fit_result = ARIMA(series, order=order).fit()
 
-    coef_table = pd.DataFrame({
-        "term": fit_result.params.index,
-        "estimate": fit_result.params.values.round(4),
-        "std_err": fit_result.bse.reindex(fit_result.params.index).values.round(4),
-        "p_value": fit_result.pvalues.reindex(fit_result.params.index).values.round(6),
-    })
+    coef_table = pd.DataFrame(
+        {
+            "term": fit_result.params.index,
+            "estimate": fit_result.params.values.round(4),
+            "std_err": fit_result.bse.reindex(fit_result.params.index).values.round(4),
+            "p_value": fit_result.pvalues.reindex(fit_result.params.index).values.round(6),
+        }
+    )
 
     forecast = fit_result.get_forecast(steps=forecast_steps).summary_frame()
     residual_check = whiteness_test(fit_result.resid)
@@ -140,11 +155,13 @@ def fit_arima(series: pd.Series, order: tuple[int, int, int], forecast_steps: in
 
 
 def interpret_stationarity(result: dict) -> str:
+    """Plain-English reading of the ADF/KPSS stationarity tests."""
     sentence = f"ADF p = {result['adf']['p_value']}, KPSS p = {result['kpss']['p_value']} → {result['verdict']}."
     return sentence
 
 
 def interpret_arima(summary: dict) -> str:
+    """Plain-English reading of a fitted ARIMA summary."""
     order = summary["order"]
     sentence = f"ARIMA{order}, {summary['n_obs']} observations, AIC = {summary['aic']}."
     whiteness = summary["residual_whiteness"]

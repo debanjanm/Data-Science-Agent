@@ -10,14 +10,17 @@ single LLM call is all this narrative feature needs today.
 import logging
 import os
 
+from langchain_core.language_models import BaseChatModel
+
 logger = logging.getLogger(__name__)
 
 
 def narrative_available() -> bool:
+    """Whether `OPENROUTER_API_KEY` is set, i.e. AI features can run."""
     return bool(os.environ.get("OPENROUTER_API_KEY"))
 
 
-def get_chat_model(temperature: float = 0.3):
+def get_chat_model(temperature: float = 0.3) -> BaseChatModel | None:
     """A plain LangChain chat model, or None if no API key is set. Shared by
     the narrative helper below and the Copilot page's NL-to-SQL pipeline.
     """
@@ -34,13 +37,16 @@ def get_chat_model(temperature: float = 0.3):
 
 
 def generate_narrative(system_prompt: str, user_prompt: str) -> str | None:
+    """One chat call returning text, or None if no key is set or the call fails."""
     model = get_chat_model()
     if model is None:
         return None
     try:
         from langchain_core.messages import HumanMessage, SystemMessage
 
-        response = model.invoke([SystemMessage(content=system_prompt), HumanMessage(content=user_prompt)])
+        response = model.invoke(
+            [SystemMessage(content=system_prompt), HumanMessage(content=user_prompt)]
+        )
         return response.content
     except Exception:
         logger.exception("AI narrative generation failed")

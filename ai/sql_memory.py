@@ -72,8 +72,7 @@ def retrieve_few_shots(
     top_k: int = 4,
     min_score: float = 0.05,
 ) -> list[dict[str, str]]:
-    """
-    Retrieve the top-k most semantically similar past (question, SQL) pairs
+    """Retrieve the top-k most semantically similar past (question, SQL) pairs
     using TF-IDF cosine similarity. Falls back gracefully if the table is empty.
     """
     try:

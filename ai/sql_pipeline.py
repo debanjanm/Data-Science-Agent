@@ -1,5 +1,4 @@
-"""
-NL-to-SQL pipeline inspired by Uber QueryGPT and DIN-SQL.
+"""NL-to-SQL pipeline inspired by Uber QueryGPT and DIN-SQL.
 
 Stages:
   1. Schema context  — rich column info (types, nulls, sample values)
@@ -25,8 +24,7 @@ logger = logging.getLogger(__name__)
 
 
 def build_schema_context(df: pd.DataFrame, dataset_label: str, sample_n: int = 3) -> str:
-    """
-    Build a rich schema string for the LLM prompt.
+    """Build a rich schema string for the LLM prompt.
 
     Example output:
         TABLE: df  (source: titanic)
@@ -114,7 +112,9 @@ def _build_generation_prompt(
     parts: list[str] = [f"SCHEMA:\n{schema_ctx}", ""]
 
     if few_shots:
-        parts.append("FEW-SHOT REFERENCE QUERIES (similar past questions — use for style guidance):")
+        parts.append(
+            "FEW-SHOT REFERENCE QUERIES (similar past questions — use for style guidance):"
+        )
         for i, ex in enumerate(few_shots, 1):
             parts.append(f"\n  [{i}] Question : {ex['question']}")
             parts.append(f"       SQL      : {ex['sql']}")
@@ -160,7 +160,7 @@ def _clean_sql(raw: str) -> str:
     if raw.startswith("```"):
         lines = raw.splitlines()
         # Drop opening fence (possibly ```sql) and closing fence
-        inner = [l for l in lines[1:] if not l.strip().startswith("```")]
+        inner = [ln for ln in lines[1:] if not ln.strip().startswith("```")]
         raw = "\n".join(inner).strip()
     # Remove a lone "sql" keyword at the very start
     if raw.lower().startswith("sql\n"):
@@ -254,8 +254,7 @@ def nl_to_sql(
     max_retries: int = 3,
     max_result_rows: int = 200,
 ) -> dict[str, Any]:
-    """
-    Full NL→SQL pipeline.
+    """Full NL→SQL pipeline.
 
     Returns a dict:
       status        : "success" | "failed"
@@ -277,7 +276,9 @@ def nl_to_sql(
     few_shots = retrieve_few_shots(question, dataset_label, memory_db=memory_db)
     logger.info(
         "NL-to-SQL start: dataset=%s question=%.60s few_shots=%d",
-        dataset_label, question, len(few_shots),
+        dataset_label,
+        question,
+        len(few_shots),
     )
 
     # ── 3. CoT generation (attempt 1)
@@ -302,9 +303,7 @@ def nl_to_sql(
         logger.warning("SQL attempt %d failed: %s", attempt, error)
 
         if attempt < max_retries:
-            correction_prompt = _build_correction_prompt(
-                question, sql, error, schema_ctx, attempt
-            )
+            correction_prompt = _build_correction_prompt(question, sql, error, schema_ctx, attempt)
             corrected = _llm(model, _CORRECTION_SYSTEM, correction_prompt)
             sql = _clean_sql(corrected)
             logger.info("Corrected SQL attempt %d: %.200s", attempt + 1, sql)

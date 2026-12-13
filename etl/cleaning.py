@@ -24,12 +24,14 @@ def propose_plan(df: pd.DataFrame, target: str) -> list[dict]:
 
     duplicate_count = int(df.duplicated().sum())
     if duplicate_count > 0:
-        steps.append({
-            "column": "(all rows)",
-            "issue": f"{duplicate_count} duplicate row(s)",
-            "action": "drop_duplicates",
-            "approved": True,
-        })
+        steps.append(
+            {
+                "column": "(all rows)",
+                "issue": f"{duplicate_count} duplicate row(s)",
+                "action": "drop_duplicates",
+                "approved": True,
+            }
+        )
 
     for column in df.columns:
         if column == target:
@@ -40,40 +42,51 @@ def propose_plan(df: pd.DataFrame, target: str) -> list[dict]:
         missing_pct = round(series.isna().mean() * 100, 1)
         if missing_pct > 0:
             if missing_pct > HIGH_MISSING_PCT:
-                steps.append({
-                    "column": column,
-                    "issue": f"{missing_pct}% missing",
-                    "action": "drop_column",
-                    "approved": True,
-                })
+                steps.append(
+                    {
+                        "column": column,
+                        "issue": f"{missing_pct}% missing",
+                        "action": "drop_column",
+                        "approved": True,
+                    }
+                )
                 continue  # no point proposing further steps for a dropped column
             action = "impute_median" if is_numeric else "impute_mode"
-            steps.append({
-                "column": column,
-                "issue": f"{missing_pct}% missing",
-                "action": action,
-                "approved": True,
-            })
+            steps.append(
+                {
+                    "column": column,
+                    "issue": f"{missing_pct}% missing",
+                    "action": action,
+                    "approved": True,
+                }
+            )
 
         if not is_numeric:
             n_unique = series.nunique()
-            if n_unique >= HIGH_CARDINALITY_MIN_UNIQUE and n_unique / len(series) > HIGH_CARDINALITY_RATIO:
-                steps.append({
-                    "column": column,
-                    "issue": f"{n_unique} unique values (likely an ID, not a feature)",
-                    "action": "drop_column",
-                    "approved": True,
-                })
+            if (
+                n_unique >= HIGH_CARDINALITY_MIN_UNIQUE
+                and n_unique / len(series) > HIGH_CARDINALITY_RATIO
+            ):
+                steps.append(
+                    {
+                        "column": column,
+                        "issue": f"{n_unique} unique values (likely an ID, not a feature)",
+                        "action": "drop_column",
+                        "approved": True,
+                    }
+                )
 
         if is_numeric:
             outliers = detect_outliers(df, column)
             if outliers.get("outlier_pct", 0) > OUTLIER_PCT_THRESHOLD:
-                steps.append({
-                    "column": column,
-                    "issue": f"{outliers['outlier_pct']}% outliers (IQR method)",
-                    "action": "cap_outliers",
-                    "approved": True,
-                })
+                steps.append(
+                    {
+                        "column": column,
+                        "issue": f"{outliers['outlier_pct']}% outliers (IQR method)",
+                        "action": "cap_outliers",
+                        "approved": True,
+                    }
+                )
 
     return steps
 
@@ -103,6 +116,8 @@ def apply_plan(df: pd.DataFrame, steps: list[dict]) -> pd.DataFrame:
                 result[column] = result[column].fillna(mode.iloc[0])
         elif step["action"] == "cap_outliers":
             outliers = detect_outliers(result, column)
-            result[column] = result[column].clip(lower=outliers["lower_fence"], upper=outliers["upper_fence"])
+            result[column] = result[column].clip(
+                lower=outliers["lower_fence"], upper=outliers["upper_fence"]
+            )
 
     return result

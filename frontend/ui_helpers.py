@@ -2,12 +2,16 @@
 buttons, and "explain in plain English" block look the same instead of each
 page hand-rolling its own copy (found via ponytail-audit — 7 near-identical
 narrative blocks, 3 near-identical example-button grids, one duplicated
-target/predictor/family picker)."""
+target/predictor/family picker).
+"""
 
+from collections.abc import Callable
+
+import pandas as pd
 import streamlit as st
 
-from etl.loaders import load_builtin
 from ai.llm import generate_narrative, narrative_available
+from etl.loaders import load_builtin
 
 
 def metric_row(items: dict, help_text: dict | None = None) -> None:
@@ -53,7 +57,8 @@ def example_buttons(
 ) -> None:
     """The "Example questions" expander: each example is {"label", "dataset", ...}
     — clicking one loads that built-in dataset and stashes the example dict for
-    the page to read as prefill defaults."""
+    the page to read as prefill defaults.
+    """
     with st.expander("Example questions", icon=":material/lightbulb:"):
         st.caption(caption)
         with st.container(horizontal=True):
@@ -67,26 +72,34 @@ def example_buttons(
 
 
 def target_predictor_family_picker(
-    df,
+    df: pd.DataFrame,
     prefill: dict,
-    detect_family_fn,
+    detect_family_fn: Callable[[pd.Series], tuple[str, str]],
     family_options: list[str],
     family_descriptions: dict,
     default_n_predictors: int = 5,
-):
+) -> tuple[str, list[str], str]:
     """Target selectbox + predictor multiselect + auto-suggested/overridable
     family selectbox — the input shape shared by the GLM and Bayesian pages,
     which only differ in which family-detection function/list they use.
     Stops the page (via st.stop()) if no predictor is selected.
     """
     all_cols = df.columns.tolist()
-    target_index = all_cols.index(prefill["target"]) if prefill.get("target") in all_cols else len(all_cols) - 1
+    target_index = (
+        all_cols.index(prefill["target"])
+        if prefill.get("target") in all_cols
+        else len(all_cols) - 1
+    )
     target = st.selectbox("Target (what you want to model)", all_cols, index=target_index)
 
     predictor_options = [c for c in all_cols if c != target]
     default_predictors = [p for p in prefill.get("predictors", []) if p in predictor_options]
     if not default_predictors:
-        default_predictors = df[predictor_options].select_dtypes(include="number").columns.tolist()[:default_n_predictors]
+        default_predictors = (
+            df[predictor_options]
+            .select_dtypes(include="number")
+            .columns.tolist()[:default_n_predictors]
+        )
     predictors = st.multiselect("Predictors", predictor_options, default=default_predictors)
 
     if not predictors:

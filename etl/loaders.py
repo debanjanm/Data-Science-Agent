@@ -4,6 +4,9 @@ Kept dependency-light on purpose (sklearn only, no seaborn) — enough to
 demo both classification and regression task types.
 """
 
+from pathlib import Path
+from typing import IO
+
 import pandas as pd
 from sklearn.datasets import fetch_openml, load_breast_cancer, load_diabetes, load_iris, load_wine
 
@@ -27,6 +30,7 @@ BUILT_IN_TARGETS = {
 
 
 def load_builtin(name: str) -> pd.DataFrame:
+    """Load a built-in dataset by name, target as the last column."""
     name = name.lower()
     if name == "iris":
         return load_iris(as_frame=True).frame.copy()
@@ -41,6 +45,6 @@ def load_builtin(name: str) -> pd.DataFrame:
     raise ValueError(f"Unknown built-in dataset '{name}'. Choose one of: {list(BUILT_IN_DATASETS)}")
 
 
-def load_csv(file) -> pd.DataFrame:
+def load_csv(file: str | Path | IO) -> pd.DataFrame:
     """`file` is a path or a Streamlit UploadedFile (both support pandas.read_csv)."""
     return pd.read_csv(file)

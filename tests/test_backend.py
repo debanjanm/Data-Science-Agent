@@ -10,7 +10,11 @@ CSV = "x,y,label\n" + "\n".join(f"{i},{i % 3},{'a' if i % 2 else 'b'}" for i in 
 
 
 def _upload(target="label"):
-    r = client.post("/datasets/upload", files={"file": ("t.csv", io.BytesIO(CSV.encode()))}, data={"target": target})
+    r = client.post(
+        "/datasets/upload",
+        files={"file": ("t.csv", io.BytesIO(CSV.encode()))},
+        data={"target": target},
+    )
     assert r.status_code == 200, r.text
     return r.json()["id"]
 
@@ -33,7 +37,11 @@ def test_upload_profile_clean_train_predict():
 def test_errors():
     assert client.get("/datasets/nope/profile").status_code == 404
     assert client.post("/datasets/builtin/nope").status_code == 404
-    bad = client.post("/datasets/upload", files={"file": ("t.csv", io.BytesIO(CSV.encode()))}, data={"target": "zzz"})
+    bad = client.post(
+        "/datasets/upload",
+        files={"file": ("t.csv", io.BytesIO(CSV.encode()))},
+        data={"target": "zzz"},
+    )
     assert bad.status_code == 400
     did = _upload()
     assert client.post(f"/datasets/{did}/predict", json={"rows": []}).status_code == 409

@@ -10,14 +10,16 @@ were confirmed against the actually-installed version.
 import pandas as pd
 from lifelines import CoxPHFitter, KaplanMeierFitter
 from lifelines.statistics import logrank_test
+from numpy.typing import ArrayLike
 
 ALPHA = 0.05
 
 
-def kaplan_meier(durations, events, label: str = "all") -> dict:
+def kaplan_meier(durations: ArrayLike, events: ArrayLike, label: str = "all") -> dict:
     """Survival curve for one group. `events`: 1 = event observed
     (e.g. death/rearrest), 0 = censored (still alive/observed when data
-    collection ended, or lost to follow-up)."""
+    collection ended, or lost to follow-up).
+    """
     kmf = KaplanMeierFitter()
     kmf.fit(durations, events, label=label)
 
@@ -52,17 +54,20 @@ def compare_groups(df: pd.DataFrame, duration_col: str, event_col: str, group_co
     a = data[data[group_col] == labels[0]]
     b = data[data[group_col] == labels[1]]
     result = logrank_test(
-        a[duration_col], b[duration_col], event_observed_A=a[event_col], event_observed_B=b[event_col]
+        a[duration_col],
+        b[duration_col],
+        event_observed_A=a[event_col],
+        event_observed_B=b[event_col],
     )
 
     return {
-        "group_labels": [str(l) for l in labels],
+        "group_labels": [str(label) for label in labels],
         "curves": curves,
         "logrank": {
             "statistic": round(float(result.test_statistic), 4),
             "p_value": round(float(result.p_value), 6),
             "reject_null": bool(result.p_value < ALPHA),
-            "group_labels": [str(l) for l in labels],
+            "group_labels": [str(label) for label in labels],
         },
     }
 
@@ -73,15 +78,19 @@ def fit_cox(df: pd.DataFrame, duration_col: str, event_col: str, covariates: lis
     as Phase 5's GLM choice of statsmodels over sklearn's regressors.
     """
     data = df[[duration_col, event_col] + covariates].dropna()
-    data = pd.get_dummies(data, columns=[c for c in covariates if not pd.api.types.is_numeric_dtype(data[c])], drop_first=True)
+    data = pd.get_dummies(
+        data,
+        columns=[c for c in covariates if not pd.api.types.is_numeric_dtype(data[c])],
+        drop_first=True,
+    )
 
     cph = CoxPHFitter()
     cph.fit(data, duration_col=duration_col, event_col=event_col)
 
     summary = cph.summary.reset_index().rename(columns={"covariate": "term"})
-    coef_table = summary[["term", "coef", "exp(coef)", "se(coef)", "p", "coef lower 95%", "coef upper 95%"]].rename(
-        columns={"exp(coef)": "hazard_ratio", "se(coef)": "std_err", "p": "p_value"}
-    )
+    coef_table = summary[
+        ["term", "coef", "exp(coef)", "se(coef)", "p", "coef lower 95%", "coef upper 95%"]
+    ].rename(columns={"exp(coef)": "hazard_ratio", "se(coef)": "std_err", "p": "p_value"})
     coef_table = coef_table.round(4)
 
     return {
@@ -95,17 +104,28 @@ def fit_cox(df: pd.DataFrame, duration_col: str, event_col: str, covariates: lis
 
 
 def interpret_km(result: dict) -> str:
+    """Plain-English reading of a Kaplan-Meier result."""
     median = result["median_survival_time"]
-    median_text = f"median survival time {median}" if median is not None else "median survival time not reached (more than half never had the event)"
+    median_text = (
+        f"median survival time {median}"
+        if median is not None
+        else "median survival time not reached (more than half never had the event)"
+    )
     return f"{result['label']}: {result['n']} subjects, {result['n_events']} events observed, {median_text}."
 
 
 def interpret_logrank(result: dict) -> str:
-    verdict = "a statistically significant difference" if result["reject_null"] else "no statistically significant difference"
+    """Plain-English reading of a log-rank test result."""
+    verdict = (
+        "a statistically significant difference"
+        if result["reject_null"]
+        else "no statistically significant difference"
+    )
     return f"Log-rank test: p = {result['p_value']:.4g} → {verdict} in survival between {result['group_labels'][0]} and {result['group_labels'][1]}."
 
 
 def interpret_cox(summary: dict) -> str:
+    """Plain-English reading of a Cox model summary."""
     sig_terms = [c["term"] for c in summary["coefficients"] if c["p_value"] < ALPHA]
     sentence = (
         f"Cox model, {summary['n_obs']} subjects ({summary['n_events']} events), "

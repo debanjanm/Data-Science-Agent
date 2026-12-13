@@ -11,26 +11,32 @@ layer can both consume it without re-parsing anything.
 import math
 
 import pandas as pd
+from numpy.typing import ArrayLike
 from scipy import stats
 
 ALPHA = 0.05
 
 
-def _clean(sample) -> pd.Series:
+def _clean(sample: ArrayLike) -> pd.Series:
     return pd.Series(sample).dropna()
 
 
 # ─────────────────────────── assumption checks ───────────────────────────
 
 
-def check_normality(sample) -> dict:
+def check_normality(sample: ArrayLike) -> dict:
     """Shapiro-Wilk for n < 5000 (the usual recommendation — it loses power
     and can flag trivial deviations as significant on very large samples),
     D'Agostino-Pearson otherwise.
     """
     sample = _clean(sample)
     if len(sample) < 3:
-        return {"test": "normality", "n": len(sample), "normal": None, "note": "need at least 3 values"}
+        return {
+            "test": "normality",
+            "n": len(sample),
+            "normal": None,
+            "note": "need at least 3 values",
+        }
     if len(sample) < 5000:
         stat, p = stats.shapiro(sample)
         test_name = "shapiro"
@@ -46,7 +52,7 @@ def check_normality(sample) -> dict:
     }
 
 
-def check_variance_homogeneity(*samples) -> dict:
+def check_variance_homogeneity(*samples: ArrayLike) -> dict:
     """Levene's test — robust to non-normality, the standard default over Bartlett."""
     samples = [_clean(s) for s in samples]
     stat, p = stats.levene(*samples)
@@ -61,13 +67,17 @@ def check_variance_homogeneity(*samples) -> dict:
 # ─────────────────────────── effect sizes ───────────────────────────
 
 
-def cohens_d(a, b) -> float:
+def cohens_d(a: ArrayLike, b: ArrayLike) -> float:
+    """Cohen's d effect size for two samples (pooled standard deviation)."""
     a, b = _clean(a), _clean(b)
-    pooled_std = math.sqrt(((len(a) - 1) * a.var(ddof=1) + (len(b) - 1) * b.var(ddof=1)) / (len(a) + len(b) - 2))
+    pooled_std = math.sqrt(
+        ((len(a) - 1) * a.var(ddof=1) + (len(b) - 1) * b.var(ddof=1)) / (len(a) + len(b) - 2)
+    )
     return round(float((a.mean() - b.mean()) / pooled_std), 4) if pooled_std > 0 else 0.0
 
 
-def eta_squared(*groups) -> float:
+def eta_squared(*groups: ArrayLike) -> float:
+    """Eta-squared effect size: share of variance explained by group membership."""
     groups = [_clean(g) for g in groups]
     all_values = pd.concat(groups)
     grand_mean = all_values.mean()
@@ -77,6 +87,7 @@ def eta_squared(*groups) -> float:
 
 
 def cramers_v(contingency: pd.DataFrame) -> float:
+    """Cramer's V association strength for a contingency table."""
     chi2, _, _, _ = stats.chi2_contingency(contingency)
     n = contingency.to_numpy().sum()
     r, c = contingency.shape
@@ -86,7 +97,7 @@ def cramers_v(contingency: pd.DataFrame) -> float:
 # ─────────────────────────── two-group comparison ───────────────────────────
 
 
-def compare_two_groups(values, groups) -> dict:
+def compare_two_groups(values: ArrayLike, groups: ArrayLike) -> dict:
     """Auto-recommends Welch's t-test (assumptions hold) or Mann-Whitney U
     (they don't). `groups` must have exactly 2 distinct labels.
     """
@@ -114,7 +125,7 @@ def compare_two_groups(values, groups) -> dict:
 
     return {
         "test": test_name,
-        "group_labels": [str(l) for l in labels],
+        "group_labels": [str(label) for label in labels],
         "group_sizes": [int(len(a)), int(len(b))],
         "group_means": [round(float(a.mean()), 4), round(float(b.mean()), 4)],
         "statistic": round(float(stat), 4),
@@ -126,7 +137,7 @@ def compare_two_groups(values, groups) -> dict:
     }
 
 
-def compare_paired(a, b) -> dict:
+def compare_paired(a: ArrayLike, b: ArrayLike) -> dict:
     """Auto-recommends paired t-test (differences roughly normal) or
     Wilcoxon signed-rank otherwise. `a` and `b` must be the same length
     (matched pairs, e.g. before/after on the same subjects).
@@ -160,7 +171,7 @@ def compare_paired(a, b) -> dict:
 # ─────────────────────────── many-group comparison ───────────────────────────
 
 
-def compare_many_groups(values, groups) -> dict:
+def compare_many_groups(values: ArrayLike, groups: ArrayLike) -> dict:
     """Auto-recommends one-way ANOVA (assumptions hold) or Kruskal-Wallis
     otherwise. `groups` must have 3+ distinct labels (use compare_two_groups
     for exactly 2 — ANOVA/Kruskal-Wallis only tell you *some* group differs,
@@ -189,7 +200,7 @@ def compare_many_groups(values, groups) -> dict:
 
     return {
         "test": test_name,
-        "group_labels": [str(l) for l in labels],
+        "group_labels": [str(label) for label in labels],
         "group_sizes": [int(len(s)) for s in samples],
         "group_means": [round(float(s.mean()), 4) for s in samples],
         "statistic": round(float(stat), 4),
@@ -204,7 +215,7 @@ def compare_many_groups(values, groups) -> dict:
 # ─────────────────────────── correlation ───────────────────────────
 
 
-def test_correlation(x, y) -> dict:
+def test_correlation(x: ArrayLike, y: ArrayLike) -> dict:
     """Auto-recommends Pearson (both variables roughly normal) or Spearman
     (rank-based, no normality assumption) otherwise.
     """
@@ -232,7 +243,7 @@ def test_correlation(x, y) -> dict:
 # ─────────────────────────── categorical association ───────────────────────────
 
 
-def test_categorical_association(col_a, col_b) -> dict:
+def test_categorical_association(col_a: ArrayLike, col_b: ArrayLike) -> dict:
     """Chi-square test of independence, or Fisher's exact for a 2x2 table
     with any expected cell count under 5 (chi-square's approximation
     breaks down there — Fisher's is exact regardless of sample size).
@@ -266,7 +277,7 @@ def test_categorical_association(col_a, col_b) -> dict:
 # ─────────────────────────── one-sample tests ───────────────────────────
 
 
-def one_sample_test(sample, popmean: float) -> dict:
+def one_sample_test(sample: ArrayLike, popmean: float) -> dict:
     """Auto-recommends a one-sample t-test (roughly normal) or Wilcoxon
     signed-rank against `popmean` otherwise.
     """
@@ -293,6 +304,7 @@ def one_sample_test(sample, popmean: float) -> dict:
 
 
 def one_sample_proportion_ztest(count: int, nobs: int, value: float) -> dict:
+    """Z-test of one observed proportion against a hypothesized value."""
     phat = count / nobs
     se = math.sqrt(value * (1 - value) / nobs)
     z = (phat - value) / se
@@ -311,10 +323,15 @@ def one_sample_proportion_ztest(count: int, nobs: int, value: float) -> dict:
 def interpret(result: dict) -> str:
     """Rule-based, always-available plain-English verdict — no LLM required.
     `llm.generate_narrative` can produce a richer version on top of this
-    when an API key is set; this is the floor, not the ceiling."""
+    when an API key is set; this is the floor, not the ceiling.
+    """
     test_label = result["test"].replace("_", " ")
     p = result["p_value"]
-    verdict = "statistically significant" if result.get("reject_null") else "not statistically significant"
+    verdict = (
+        "statistically significant"
+        if result.get("reject_null")
+        else "not statistically significant"
+    )
     sentence = f"{test_label}: p = {p:.4g} → {verdict} at α = {ALPHA}."
     effect = result.get("effect_size")
     if effect is not None:
@@ -325,6 +342,7 @@ def interpret(result: dict) -> str:
 
 
 def two_sample_proportion_ztest(count1: int, nobs1: int, count2: int, nobs2: int) -> dict:
+    """Z-test comparing two independent proportions."""
     p1, p2 = count1 / nobs1, count2 / nobs2
     p_pool = (count1 + count2) / (nobs1 + nobs2)
     se = math.sqrt(p_pool * (1 - p_pool) * (1 / nobs1 + 1 / nobs2))

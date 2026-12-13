@@ -214,4 +214,5 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 
 
 def apply_theme() -> None:
+    """Inject the app's CSS theme."""
     st.markdown(f"<style>{CSS}</style>", unsafe_allow_html=True)

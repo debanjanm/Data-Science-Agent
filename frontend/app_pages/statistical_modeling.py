@@ -1,27 +1,59 @@
+"""Statistical modeling (GLM) page."""
+
 import json
 
 import streamlit as st
-
-from ai import glm
 from ui_helpers import example_buttons, metric_row, narrative_button, target_predictor_family_picker
 
+from ai import glm
+
 st.title("Statistical modeling (GLM)")
-st.caption("Pick a target and predictors — the family is auto-suggested from the target's shape, with real inference (p-values, CIs) on the output, not just predictions.")
+st.caption(
+    "Pick a target and predictors — the family is auto-suggested from the target's shape, with real inference (p-values, CIs) on the output, not just predictions."
+)
 
 # Realistic problem statements grounded in the app's own built-in datasets.
 # Each preset only chooses target+predictors — the family shown is always
 # whatever detect_family() actually decides, never asserted up front, so
 # an example can't silently claim a family the real detection wouldn't pick.
 EXAMPLES = [
-    {"label": "Titanic — what predicts survival?", "dataset": "titanic", "target": "survived", "predictors": ["pclass", "sex", "age", "fare"]},
-    {"label": "Titanic — what predicts family size aboard (siblings/spouses)?", "dataset": "titanic", "target": "sibsp", "predictors": ["pclass", "age", "fare"]},
-    {"label": "Breast cancer — what predicts malignancy?", "dataset": "breast_cancer", "target": "target", "predictors": ["mean radius", "mean texture", "mean smoothness"]},
-    {"label": "Breast cancer — what predicts area-measurement error?", "dataset": "breast_cancer", "target": "area error", "predictors": ["mean radius", "mean texture", "mean area"]},
-    {"label": "Diabetes — what predicts disease progression?", "dataset": "diabetes", "target": "target", "predictors": ["bmi", "bp", "s5"]},
+    {
+        "label": "Titanic — what predicts survival?",
+        "dataset": "titanic",
+        "target": "survived",
+        "predictors": ["pclass", "sex", "age", "fare"],
+    },
+    {
+        "label": "Titanic — what predicts family size aboard (siblings/spouses)?",
+        "dataset": "titanic",
+        "target": "sibsp",
+        "predictors": ["pclass", "age", "fare"],
+    },
+    {
+        "label": "Breast cancer — what predicts malignancy?",
+        "dataset": "breast_cancer",
+        "target": "target",
+        "predictors": ["mean radius", "mean texture", "mean smoothness"],
+    },
+    {
+        "label": "Breast cancer — what predicts area-measurement error?",
+        "dataset": "breast_cancer",
+        "target": "area error",
+        "predictors": ["mean radius", "mean texture", "mean area"],
+    },
+    {
+        "label": "Diabetes — what predicts disease progression?",
+        "dataset": "diabetes",
+        "target": "target",
+        "predictors": ["bmi", "bp", "s5"],
+    },
 ]
 
 example_buttons(
-    EXAMPLES, "glm_prefill", "glm_result", "glm_example",
+    EXAMPLES,
+    "glm_prefill",
+    "glm_result",
+    "glm_example",
     caption="Click one to load its dataset and pre-fill the model below (overwrites the current dataset).",
 )
 
@@ -31,13 +63,20 @@ if df is None:
     st.page_link("app_pages/upload.py", label="Go to Upload & target", icon=":material/arrow_back:")
     st.stop()
 
-st.caption(f"Source: {st.session_state.source_label} · {len(df):,} rows × {len(df.columns)} columns")
+st.caption(
+    f"Source: {st.session_state.source_label} · {len(df):,} rows × {len(df.columns)} columns"
+)
 
 prefill = st.session_state.get("glm_prefill") or {}
 
 with st.container(border=True):
     target, predictors, family = target_predictor_family_picker(
-        df, prefill, glm.detect_family, list(glm.FAMILY_DESCRIPTIONS), glm.FAMILY_DESCRIPTIONS, default_n_predictors=5
+        df,
+        prefill,
+        glm.detect_family,
+        list(glm.FAMILY_DESCRIPTIONS),
+        glm.FAMILY_DESCRIPTIONS,
+        default_n_predictors=5,
     )
 
     if st.button("Fit model", icon=":material/play_arrow:"):
@@ -46,7 +85,9 @@ with st.container(border=True):
             st.session_state.glm_result = {
                 "summary": glm.summarize(fit_result, family),
                 "diagnostics": glm.residuals_vs_fitted(fit_result).to_dict("list"),
-                "overdispersion": glm.check_overdispersion(fit_result) if family == "poisson" else None,
+                "overdispersion": (
+                    glm.check_overdispersion(fit_result) if family == "poisson" else None
+                ),
             }
             st.session_state.glm_prefill = None
         except Exception as e:
@@ -78,7 +119,9 @@ if result:
         st.caption("Coefficients")
         st.dataframe(summary["coefficients"], width="stretch", hide_index=True)
 
-        st.caption("Residuals vs. fitted (deviance residuals where available) — look for patterns, which would suggest a misspecified family or missing predictor")
+        st.caption(
+            "Residuals vs. fitted (deviance residuals where available) — look for patterns, which would suggest a misspecified family or missing predictor"
+        )
         st.scatter_chart(result["diagnostics"], x="fitted", y="residual")
 
         narrative_button(

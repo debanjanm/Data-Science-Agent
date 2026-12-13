@@ -1,12 +1,17 @@
+"""Hypothesis testing page."""
+
 import json
+from typing import Any
 
 import streamlit as st
-
-from ai import stats_tests as sx
 from ui_helpers import example_buttons, narrative_button
 
+from ai import stats_tests as sx
+
 st.title("Hypothesis testing")
-st.caption("Pick a question shape and columns — assumptions get checked automatically, and the matching test runs.")
+st.caption(
+    "Pick a question shape and columns — assumptions get checked automatically, and the matching test runs."
+)
 
 # Realistic problem statements grounded in the app's own built-in datasets
 # (see PLAN.md Phase 4) — each is a genuine, checkable question, not a
@@ -57,7 +62,10 @@ EXAMPLES = [
 ]
 
 example_buttons(
-    EXAMPLES, "stats_prefill", "stats_result", "example",
+    EXAMPLES,
+    "stats_prefill",
+    "stats_result",
+    "example",
     caption="Click one to load its dataset and pre-fill the test below (overwrites the current dataset).",
 )
 
@@ -67,7 +75,9 @@ if df is None:
     st.page_link("app_pages/upload.py", label="Go to Upload & target", icon=":material/arrow_back:")
     st.stop()
 
-st.caption(f"Source: {st.session_state.source_label} · {len(df):,} rows × {len(df.columns)} columns")
+st.caption(
+    f"Source: {st.session_state.source_label} · {len(df):,} rows × {len(df.columns)} columns"
+)
 
 prefill = st.session_state.stats_prefill or {}
 MODES = [
@@ -80,7 +90,7 @@ MODES = [
 ]
 
 
-def _idx(options: list, value, fallback: int = 0) -> int:
+def _idx(options: list, value: Any, fallback: int = 0) -> int:
     return options.index(value) if value in options else fallback
 
 
@@ -94,39 +104,59 @@ if not numeric_cols:
 result = None
 
 with st.container(border=True):
-    mode = st.segmented_control("What do you want to test?", MODES, default=MODES[_idx(MODES, prefill.get("mode"))])
+    mode = st.segmented_control(
+        "What do you want to test?", MODES, default=MODES[_idx(MODES, prefill.get("mode"))]
+    )
 
     if mode == "Compare two groups":
         c1, c2 = st.columns(2)
-        numeric_col = c1.selectbox("Numeric column", numeric_cols, index=_idx(numeric_cols, prefill.get("numeric_col")))
+        numeric_col = c1.selectbox(
+            "Numeric column", numeric_cols, index=_idx(numeric_cols, prefill.get("numeric_col"))
+        )
         group_col = c2.selectbox(
-            "Group column (must have exactly 2 distinct values)", all_cols, index=_idx(all_cols, prefill.get("group_col"))
+            "Group column (must have exactly 2 distinct values)",
+            all_cols,
+            index=_idx(all_cols, prefill.get("group_col")),
         )
         if st.button("Run test", icon=":material/play_arrow:"):
             n_groups = df[group_col].nunique()
             if n_groups != 2:
-                st.error(f"'{group_col}' has {n_groups} distinct values — pick one with exactly 2, or use 'Compare 3+ groups'.")
+                st.error(
+                    f"'{group_col}' has {n_groups} distinct values — pick one with exactly 2, or use 'Compare 3+ groups'."
+                )
             else:
                 result = sx.compare_two_groups(df[numeric_col], df[group_col])
 
     elif mode == "Compare 3+ groups":
         c1, c2 = st.columns(2)
-        numeric_col = c1.selectbox("Numeric column", numeric_cols, index=_idx(numeric_cols, prefill.get("numeric_col")))
+        numeric_col = c1.selectbox(
+            "Numeric column", numeric_cols, index=_idx(numeric_cols, prefill.get("numeric_col"))
+        )
         group_col = c2.selectbox(
-            "Group column (must have 3+ distinct values)", all_cols, index=_idx(all_cols, prefill.get("group_col"))
+            "Group column (must have 3+ distinct values)",
+            all_cols,
+            index=_idx(all_cols, prefill.get("group_col")),
         )
         if st.button("Run test", icon=":material/play_arrow:"):
             n_groups = df[group_col].nunique()
             if n_groups < 3:
-                st.error(f"'{group_col}' has {n_groups} distinct values — pick one with 3+, or use 'Compare two groups'.")
+                st.error(
+                    f"'{group_col}' has {n_groups} distinct values — pick one with 3+, or use 'Compare two groups'."
+                )
             else:
                 result = sx.compare_many_groups(df[numeric_col], df[group_col])
 
     elif mode == "Paired samples":
         st.caption("Two numeric columns measured on the *same* subjects (e.g. before/after).")
         c1, c2 = st.columns(2)
-        col_a = c1.selectbox("Column A", numeric_cols, index=_idx(numeric_cols, prefill.get("col_a")))
-        col_b = c2.selectbox("Column B", numeric_cols, index=_idx(numeric_cols, prefill.get("col_b"), fallback=min(1, len(numeric_cols) - 1)))
+        col_a = c1.selectbox(
+            "Column A", numeric_cols, index=_idx(numeric_cols, prefill.get("col_a"))
+        )
+        col_b = c2.selectbox(
+            "Column B",
+            numeric_cols,
+            index=_idx(numeric_cols, prefill.get("col_b"), fallback=min(1, len(numeric_cols) - 1)),
+        )
         if st.button("Run test", icon=":material/play_arrow:"):
             if col_a == col_b:
                 st.error("Pick two different columns.")
@@ -135,8 +165,14 @@ with st.container(border=True):
 
     elif mode == "Correlation":
         c1, c2 = st.columns(2)
-        col_a = c1.selectbox("Column A", numeric_cols, index=_idx(numeric_cols, prefill.get("col_a")))
-        col_b = c2.selectbox("Column B", numeric_cols, index=_idx(numeric_cols, prefill.get("col_b"), fallback=min(1, len(numeric_cols) - 1)))
+        col_a = c1.selectbox(
+            "Column A", numeric_cols, index=_idx(numeric_cols, prefill.get("col_a"))
+        )
+        col_b = c2.selectbox(
+            "Column B",
+            numeric_cols,
+            index=_idx(numeric_cols, prefill.get("col_b"), fallback=min(1, len(numeric_cols) - 1)),
+        )
         if st.button("Run test", icon=":material/play_arrow:"):
             if col_a == col_b:
                 st.error("Pick two different columns.")
@@ -146,7 +182,11 @@ with st.container(border=True):
     elif mode == "Categorical association":
         c1, c2 = st.columns(2)
         col_a = c1.selectbox("Column A", all_cols, index=_idx(all_cols, prefill.get("col_a")))
-        col_b = c2.selectbox("Column B", all_cols, index=_idx(all_cols, prefill.get("col_b"), fallback=min(1, len(all_cols) - 1)))
+        col_b = c2.selectbox(
+            "Column B",
+            all_cols,
+            index=_idx(all_cols, prefill.get("col_b"), fallback=min(1, len(all_cols) - 1)),
+        )
         if st.button("Run test", icon=":material/play_arrow:"):
             if col_a == col_b:
                 st.error("Pick two different columns.")
@@ -154,9 +194,13 @@ with st.container(border=True):
                 result = sx.test_categorical_association(df[col_a], df[col_b])
 
     else:  # One-sample test
-        numeric_col = st.selectbox("Numeric column", numeric_cols, index=_idx(numeric_cols, prefill.get("numeric_col")))
+        numeric_col = st.selectbox(
+            "Numeric column", numeric_cols, index=_idx(numeric_cols, prefill.get("numeric_col"))
+        )
         default_mean = float(df[numeric_col].mean())
-        popmean = st.number_input("Hypothesized value (H0: the mean equals this)", value=default_mean)
+        popmean = st.number_input(
+            "Hypothesized value (H0: the mean equals this)", value=default_mean
+        )
         if st.button("Run test", icon=":material/play_arrow:"):
             result = sx.one_sample_test(df[numeric_col], popmean)
 

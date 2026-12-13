@@ -1,3 +1,5 @@
+"""Predict page."""
+
 import pandas as pd
 import streamlit as st
 
@@ -8,7 +10,9 @@ st.title("Predict")
 result = st.session_state.train_result
 if result is None or st.session_state.selected_model is None:
     st.warning("Train and pick a model on the Leaderboard page first.")
-    st.page_link("app_pages/leaderboard.py", label="Go to Leaderboard", icon=":material/arrow_back:")
+    st.page_link(
+        "app_pages/leaderboard.py", label="Go to Leaderboard", icon=":material/arrow_back:"
+    )
     st.stop()
 
 model_name = st.session_state.selected_model

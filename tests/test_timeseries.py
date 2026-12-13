@@ -1,6 +1,6 @@
 """Runnable self-check for the time-series module.
 
-    python -m tests.test_timeseries
+python -m tests.test_timeseries
 """
 
 import numpy as np

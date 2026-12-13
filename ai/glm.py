@@ -8,6 +8,8 @@ TweedieRegressor into this role (they fit coefficients but give no
 p-values, CIs, or deviance — inference output is the point of this page).
 """
 
+from typing import Any
+
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm
@@ -25,7 +27,7 @@ FAMILY_DESCRIPTIONS = {
 }
 
 
-def _build_family(name: str):
+def _build_family(name: str) -> sm.families.Family:
     if name == "gaussian":
         return sm.families.Gaussian()
     if name == "binomial":
@@ -38,7 +40,9 @@ def _build_family(name: str):
         return sm.families.Tweedie(var_power=1.5)
     if name == "inverse_gaussian":
         return sm.families.InverseGaussian()
-    raise ValueError(f"Unknown family '{name}'. Use fit_glm's negative_binomial path instead of building it here.")
+    raise ValueError(
+        f"Unknown family '{name}'. Use fit_glm's negative_binomial path instead of building it here."
+    )
 
 
 def detect_family(y: pd.Series) -> tuple[str, str]:
@@ -62,7 +66,10 @@ def detect_family(y: pd.Series) -> tuple[str, str]:
 
     zero_fraction = float((y == 0).mean())
     if (y >= 0).all() and zero_fraction > 0.05 and (y > 0).any():
-        return "tweedie", f"target is non-negative with {zero_fraction:.0%} exact zeros plus a continuous positive part"
+        return (
+            "tweedie",
+            f"target is non-negative with {zero_fraction:.0%} exact zeros plus a continuous positive part",
+        )
 
     if (y > 0).all():
         skew = float(y.skew())
@@ -72,13 +79,16 @@ def detect_family(y: pd.Series) -> tuple[str, str]:
     return "gaussian", "target is continuous with no strong distributional signal"
 
 
-def check_overdispersion(fit_result) -> dict:
+def check_overdispersion(fit_result: Any) -> dict:
     """Pearson chi2 / residual df — a ratio well above 1 means Poisson's
     equal mean-variance assumption doesn't hold and negative binomial
     (which adds a free dispersion parameter) is the better fit.
     """
     dispersion = float(fit_result.pearson_chi2 / fit_result.df_resid)
-    return {"dispersion": round(dispersion, 4), "overdispersed": dispersion > OVERDISPERSION_THRESHOLD}
+    return {
+        "dispersion": round(dispersion, 4),
+        "overdispersed": dispersion > OVERDISPERSION_THRESHOLD,
+    }
 
 
 def _design_matrix(df: pd.DataFrame, predictors: list[str]) -> pd.DataFrame:
@@ -86,7 +96,7 @@ def _design_matrix(df: pd.DataFrame, predictors: list[str]) -> pd.DataFrame:
     return sm.add_constant(X, has_constant="add")
 
 
-def fit_glm(df: pd.DataFrame, target: str, predictors: list[str], family_name: str):
+def fit_glm(df: pd.DataFrame, target: str, predictors: list[str], family_name: str) -> Any:
     """Fit a GLM (or, for negative_binomial, statsmodels' MLE-based discrete
     NegativeBinomial model — GLM's own NegativeBinomial family needs a
     pre-specified fixed dispersion, which defeats the point of using NB in
@@ -104,22 +114,24 @@ def fit_glm(df: pd.DataFrame, target: str, predictors: list[str], family_name: s
     return fit_result
 
 
-def summarize(fit_result, family_name: str) -> dict:
+def summarize(fit_result: Any, family_name: str) -> dict:
     """Coefficient table + fit statistics, in a plain-dict shape the UI and
     the narrative layer can both consume without touching statsmodels
     objects directly.
     """
     conf_int = fit_result.conf_int()
     conf_int.columns = ["ci_lower", "ci_upper"]
-    coef_table = pd.DataFrame({
-        "term": fit_result.params.index,
-        "estimate": fit_result.params.values.round(4),
-        "std_err": fit_result.bse.values.round(4),
-        "statistic": fit_result.tvalues.values.round(4),
-        "p_value": fit_result.pvalues.values.round(6),
-        "ci_lower": conf_int["ci_lower"].values.round(4),
-        "ci_upper": conf_int["ci_upper"].values.round(4),
-    })
+    coef_table = pd.DataFrame(
+        {
+            "term": fit_result.params.index,
+            "estimate": fit_result.params.values.round(4),
+            "std_err": fit_result.bse.values.round(4),
+            "statistic": fit_result.tvalues.values.round(4),
+            "p_value": fit_result.pvalues.values.round(6),
+            "ci_lower": conf_int["ci_lower"].values.round(4),
+            "ci_upper": conf_int["ci_upper"].values.round(4),
+        }
+    )
 
     result = {
         "family": family_name,
@@ -140,7 +152,7 @@ def summarize(fit_result, family_name: str) -> dict:
     return result
 
 
-def residuals_vs_fitted(fit_result) -> pd.DataFrame:
+def residuals_vs_fitted(fit_result: Any) -> pd.DataFrame:
     """Deviance residuals where available (the standard GLM diagnostic),
     Pearson residuals as a fallback for model types that don't expose them.
     """
@@ -156,9 +168,14 @@ def residuals_vs_fitted(fit_result) -> pd.DataFrame:
 
 def interpret(summary: dict, overdispersion: dict | None = None) -> str:
     """Rule-based, always-available floor — no LLM required."""
-    non_predictor_terms = {"const", "alpha"}  # alpha is negative binomial's dispersion param, not a predictor
+    non_predictor_terms = {
+        "const",
+        "alpha",
+    }  # alpha is negative binomial's dispersion param, not a predictor
     sig_terms = [
-        c["term"] for c in summary["coefficients"] if c["p_value"] < 0.05 and c["term"] not in non_predictor_terms
+        c["term"]
+        for c in summary["coefficients"]
+        if c["p_value"] < 0.05 and c["term"] not in non_predictor_terms
     ]
     sentence = f"{summary['family']} GLM, {summary['n_obs']} observations, AIC = {summary['aic']}."
     if sig_terms:

@@ -1,9 +1,19 @@
+"""Data profile page."""
+
 import numpy as np
 import pandas as pd
 import streamlit as st
-
-from ai.eda import correlation_matrix, detect_outliers, numeric_summary, rule_based_narrative, schema_overview, top_correlated_pairs, top_value_counts
 from ui_helpers import metric_row, narrative_button
+
+from ai.eda import (
+    correlation_matrix,
+    detect_outliers,
+    numeric_summary,
+    rule_based_narrative,
+    schema_overview,
+    top_correlated_pairs,
+    top_value_counts,
+)
 
 st.title("Data profile")
 
@@ -13,7 +23,9 @@ if df is None:
     st.page_link("app_pages/upload.py", label="Go to Upload & target", icon=":material/arrow_back:")
     st.stop()
 
-st.caption(f"Source: {st.session_state.source_label} · target: '{st.session_state.target}' · task: {st.session_state.task_type}")
+st.caption(
+    f"Source: {st.session_state.source_label} · target: '{st.session_state.target}' · task: {st.session_state.task_type}"
+)
 
 with st.container(border=True):
     st.markdown("**Summary**")
@@ -67,11 +79,13 @@ with col_b, st.container(border=True, height="stretch"):
         if "error" in outliers:
             st.caption(outliers["error"])
         else:
-            metric_row({
-                "outlier_count": outliers["outlier_count"],
-                "outlier_pct": f"{outliers['outlier_pct']}%",
-                "lower_fence": outliers["lower_fence"],
-                "upper_fence": outliers["upper_fence"],
-            })
+            metric_row(
+                {
+                    "outlier_count": outliers["outlier_count"],
+                    "outlier_pct": f"{outliers['outlier_pct']}%",
+                    "lower_fence": outliers["lower_fence"],
+                    "upper_fence": outliers["upper_fence"],
+                }
+            )
     else:
         st.bar_chart(top_value_counts(df, column))

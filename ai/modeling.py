@@ -8,13 +8,26 @@ works standalone, with or without the LLM narrative layer.
 
 import numpy as np
 import pandas as pd
+from numpy.typing import ArrayLike
 from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.compose import ColumnTransformer
-from sklearn.ensemble import GradientBoostingClassifier, GradientBoostingRegressor, RandomForestClassifier, RandomForestRegressor
+from sklearn.ensemble import (
+    GradientBoostingClassifier,
+    GradientBoostingRegressor,
+    RandomForestClassifier,
+    RandomForestRegressor,
+)
 from sklearn.impute import SimpleImputer
 from sklearn.inspection import permutation_importance
 from sklearn.linear_model import LinearRegression, LogisticRegression
-from sklearn.metrics import accuracy_score, f1_score, mean_absolute_error, mean_squared_error, r2_score, roc_auc_score
+from sklearn.metrics import (
+    accuracy_score,
+    f1_score,
+    mean_absolute_error,
+    mean_squared_error,
+    r2_score,
+    roc_auc_score,
+)
 from sklearn.model_selection import RandomizedSearchCV, train_test_split
 from sklearn.neighbors import KNeighborsClassifier, KNeighborsRegressor
 from sklearn.pipeline import Pipeline
@@ -39,7 +52,10 @@ REGRESSION_ZOO = {
 
 PARAM_GRIDS = {
     "logistic_regression": {"model__C": [0.01, 0.1, 1, 10, 100]},
-    "random_forest": {"model__n_estimators": [100, 200, 400], "model__max_depth": [None, 5, 10, 20]},
+    "random_forest": {
+        "model__n_estimators": [100, 200, 400],
+        "model__max_depth": [None, 5, 10, 20],
+    },
     "gradient_boosting": {
         "model__n_estimators": [100, 200],
         "model__learning_rate": [0.01, 0.1, 0.2],
@@ -64,13 +80,19 @@ class _XGBClassifierSafe(BaseEstimator, ClassifierMixin):
     clone/get_params/set_params still work for RandomizedSearchCV tuning.
     """
 
-    def __init__(self, n_estimators=100, max_depth=3, learning_rate=0.1, random_state=42):
+    def __init__(
+        self,
+        n_estimators: int = 100,
+        max_depth: int = 3,
+        learning_rate: float = 0.1,
+        random_state: int = 42,
+    ) -> None:
         self.n_estimators = n_estimators
         self.max_depth = max_depth
         self.learning_rate = learning_rate
         self.random_state = random_state
 
-    def fit(self, X, y):
+    def fit(self, X: pd.DataFrame, y: pd.Series) -> "_XGBClassifierSafe":
         from xgboost import XGBClassifier
 
         self._encoder = LabelEncoder().fit(y)
@@ -85,10 +107,12 @@ class _XGBClassifierSafe(BaseEstimator, ClassifierMixin):
         self.classes_ = self._encoder.classes_
         return self
 
-    def predict(self, X):
+    def predict(self, X: pd.DataFrame) -> np.ndarray:
+        """Predicted class labels."""
         return self._encoder.inverse_transform(self._model.predict(X))
 
-    def predict_proba(self, X):
+    def predict_proba(self, X: pd.DataFrame) -> np.ndarray:
+        """Class probabilities."""
         return self._model.predict_proba(X)
 
 
@@ -127,21 +151,30 @@ def _model_zoo(task_type: str) -> dict:
 
 
 def build_preprocessor(X: pd.DataFrame) -> ColumnTransformer:
+    """Impute and scale numeric columns, impute and one-hot encode the rest."""
     numeric_cols = X.select_dtypes(include="number").columns.tolist()
     categorical_cols = [c for c in X.columns if c not in numeric_cols]
 
-    numeric_pipe = Pipeline([("impute", SimpleImputer(strategy="median")), ("scale", StandardScaler())])
-    categorical_pipe = Pipeline([
-        ("impute", SimpleImputer(strategy="most_frequent")),
-        ("encode", OneHotEncoder(handle_unknown="ignore")),
-    ])
-    return ColumnTransformer([
-        ("num", numeric_pipe, numeric_cols),
-        ("cat", categorical_pipe, categorical_cols),
-    ])
+    numeric_pipe = Pipeline(
+        [("impute", SimpleImputer(strategy="median")), ("scale", StandardScaler())]
+    )
+    categorical_pipe = Pipeline(
+        [
+            ("impute", SimpleImputer(strategy="most_frequent")),
+            ("encode", OneHotEncoder(handle_unknown="ignore")),
+        ]
+    )
+    return ColumnTransformer(
+        [
+            ("num", numeric_pipe, numeric_cols),
+            ("cat", categorical_pipe, categorical_cols),
+        ]
+    )
 
 
-def _score(task_type: str, y_true, y_pred, y_proba=None) -> dict:
+def _score(
+    task_type: str, y_true: ArrayLike, y_pred: ArrayLike, y_proba: np.ndarray | None = None
+) -> dict:
     if task_type == "classification":
         metrics = {
             "accuracy": round(accuracy_score(y_true, y_pred), 4),
@@ -197,7 +230,9 @@ def train_leaderboard(
         pipelines[name] = pipeline
 
     primary_metric = "accuracy" if task_type == "classification" else "r2"
-    leaderboard = pd.DataFrame(rows).sort_values(primary_metric, ascending=False).reset_index(drop=True)
+    leaderboard = (
+        pd.DataFrame(rows).sort_values(primary_metric, ascending=False).reset_index(drop=True)
+    )
 
     return {
         "leaderboard": leaderboard,
@@ -212,13 +247,24 @@ def train_leaderboard(
     }
 
 
-def score_pipeline(pipeline: Pipeline, X_test: pd.DataFrame, y_test, task_type: str) -> dict:
+def score_pipeline(
+    pipeline: Pipeline, X_test: pd.DataFrame, y_test: ArrayLike, task_type: str
+) -> dict:
+    """Score a fitted pipeline on held-out data with the task's metrics."""
     y_pred = pipeline.predict(X_test)
     y_proba = pipeline.predict_proba(X_test) if hasattr(pipeline, "predict_proba") else None
     return _score(task_type, y_test, y_pred, y_proba)
 
 
-def tune_model(name: str, pipeline: Pipeline, X_train, y_train, task_type: str, n_iter: int = 10) -> Pipeline:
+def tune_model(
+    name: str,
+    pipeline: Pipeline,
+    X_train: pd.DataFrame,
+    y_train: pd.Series,
+    task_type: str,
+    n_iter: int = 10,
+) -> Pipeline:
+    """Randomized hyperparameter search for one model; returns the best refit pipeline."""
     grid = PARAM_GRIDS.get(name)
     if not grid:
         return pipeline  # nothing to tune (e.g. linear_regression)
@@ -230,9 +276,14 @@ def tune_model(name: str, pipeline: Pipeline, X_train, y_train, task_type: str, 
     return search.best_estimator_
 
 
-def feature_importance(pipeline: Pipeline, X_test: pd.DataFrame, y_test, task_type: str) -> pd.DataFrame:
+def feature_importance(
+    pipeline: Pipeline, X_test: pd.DataFrame, y_test: ArrayLike, task_type: str
+) -> pd.DataFrame:
+    """Permutation importance of each feature on held-out data."""
     scoring = "accuracy" if task_type == "classification" else "r2"
-    result = permutation_importance(pipeline, X_test, y_test, n_repeats=10, random_state=42, scoring=scoring)
+    result = permutation_importance(
+        pipeline, X_test, y_test, n_repeats=10, random_state=42, scoring=scoring
+    )
     return (
         pd.DataFrame({"feature": X_test.columns, "importance": result.importances_mean})
         .sort_values("importance", ascending=False)
@@ -241,7 +292,11 @@ def feature_importance(pipeline: Pipeline, X_test: pd.DataFrame, y_test, task_ty
 
 
 def shap_importance(
-    pipeline: Pipeline, X_test: pd.DataFrame, task_type: str, sample_size: int = 30, random_state: int = 42
+    pipeline: Pipeline,
+    X_test: pd.DataFrame,
+    task_type: str,
+    sample_size: int = 30,
+    random_state: int = 42,
 ) -> pd.DataFrame:
     """Mean |SHAP value| per feature — a second, different-methodology cross-check
     on top of permutation_importance. Model-agnostic (works through the whole
@@ -271,6 +326,7 @@ def shap_importance(
 
 
 def predict(pipeline: Pipeline, new_df: pd.DataFrame, task_type: str) -> pd.DataFrame:
+    """Predictions (plus class confidence for classifiers) appended to `new_df`."""
     result = new_df.copy()
     result["prediction"] = pipeline.predict(new_df)
     if task_type == "classification" and hasattr(pipeline, "predict_proba"):

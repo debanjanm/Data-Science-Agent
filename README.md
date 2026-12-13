@@ -48,6 +48,15 @@ Datasets live in memory, so they are lost on restart.
 python -m etl data/raw.csv --target label --out artifacts/clean.csv
 ```
 
+## Code quality
+
+CI runs `black`, `isort`, `ruff` (type hints, docstrings, complexity <= 10) and the tests;
+`mypy` runs as an advisory job. Locally:
+
+```bash
+black . && isort . && ruff check . && pytest
+```
+
 ## Self-check
 
 ```bash

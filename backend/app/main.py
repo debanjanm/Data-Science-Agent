@@ -16,4 +16,5 @@ app.include_router(router)
 
 @app.get("/health")
 def health() -> dict:
+    """Liveness check."""
     return {"status": "ok"}

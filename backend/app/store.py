@@ -10,6 +10,8 @@ import pandas as pd
 
 @dataclass
 class Dataset:
+    """A registered dataset with its target and any trained models."""
+
     id: str
     name: str
     df: pd.DataFrame
@@ -19,16 +21,21 @@ class Dataset:
 
 
 class Store:
+    """In-memory registry of datasets, keyed by short id."""
+
     def __init__(self) -> None:
         self._items: dict[str, Dataset] = {}
 
     def add(self, name: str, df: pd.DataFrame, target: str | None = None) -> Dataset:
+        """Register a dataframe and return it with a fresh id."""
         item = Dataset(id=uuid.uuid4().hex[:8], name=name, df=df, target=target)
         self._items[item.id] = item
         return item
 
     def get(self, dataset_id: str) -> Dataset | None:
+        """Look up a dataset by id (None if unknown)."""
         return self._items.get(dataset_id)
 
     def all(self) -> list[Dataset]:
+        """Every registered dataset."""
         return list(self._items.values())

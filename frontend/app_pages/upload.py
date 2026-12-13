@@ -1,8 +1,13 @@
+"""Upload and target page."""
+
+from pathlib import Path
+from typing import IO
+
 import pandas as pd
 import streamlit as st
 
-from etl.loaders import BUILT_IN_DATASETS, BUILT_IN_TARGETS, load_builtin, load_csv
 from ai.modeling import detect_task_type
+from etl.loaders import BUILT_IN_DATASETS, BUILT_IN_TARGETS, load_builtin, load_csv
 
 st.title("Upload & target")
 st.caption("Pick a dataset, then tell us what you want to predict.")
@@ -14,12 +19,14 @@ def _load_builtin_cached(name: str) -> pd.DataFrame:
 
 
 @st.cache_data
-def _load_csv_cached(file) -> pd.DataFrame:
+def _load_csv_cached(file: str | Path | IO) -> pd.DataFrame:
     return load_csv(file)
 
 
 with st.container(border=True):
-    source = st.segmented_control("Data source", ["Built-in dataset", "Upload CSV"], default="Built-in dataset")
+    source = st.segmented_control(
+        "Data source", ["Built-in dataset", "Upload CSV"], default="Built-in dataset"
+    )
 
     df = None
     source_label = None
@@ -58,7 +65,9 @@ if df is not None:
         st.markdown("**Target**")
         default_target = BUILT_IN_TARGETS.get(name) if source == "Built-in dataset" else None
         columns = list(df.columns)
-        default_index = columns.index(default_target) if default_target in columns else len(columns) - 1
+        default_index = (
+            columns.index(default_target) if default_target in columns else len(columns) - 1
+        )
         target = st.selectbox("Column to predict", columns, index=default_index)
 
         detected = detect_task_type(df, target)

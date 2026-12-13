@@ -1,14 +1,18 @@
+"""Survival analysis page."""
+
 import json
 
 import pandas as pd
 import streamlit as st
 from lifelines.datasets import load_rossi
-
-from ai import survival as sv
 from ui_helpers import metric_row, narrative_button
 
+from ai import survival as sv
+
 st.title("Survival analysis")
-st.caption("Kaplan-Meier survival curves, the log-rank test, and Cox proportional hazards regression.")
+st.caption(
+    "Kaplan-Meier survival curves, the log-rank test, and Cox proportional hazards regression."
+)
 
 with st.container(border=True):
     if st.button("Load the Rossi recidivism study (real data)", icon=":material/lightbulb:"):
@@ -26,22 +30,32 @@ with st.container(border=True):
 
 df = st.session_state.df
 if df is None:
-    st.warning("Load the example dataset above (this page needs duration + event columns most datasets don't have).")
+    st.warning(
+        "Load the example dataset above (this page needs duration + event columns most datasets don't have)."
+    )
     st.stop()
 
 all_cols = df.columns.tolist()
-st.caption(f"Source: {st.session_state.source_label} · {len(df):,} rows × {len(df.columns)} columns")
+st.caption(
+    f"Source: {st.session_state.source_label} · {len(df):,} rows × {len(df.columns)} columns"
+)
 
 with st.container(border=True):
     c1, c2 = st.columns(2)
-    duration_col = c1.selectbox("Duration column", all_cols, index=all_cols.index("week") if "week" in all_cols else 0)
+    duration_col = c1.selectbox(
+        "Duration column", all_cols, index=all_cols.index("week") if "week" in all_cols else 0
+    )
     event_col = c2.selectbox(
-        "Event column (1 = event observed, 0 = censored)", all_cols, index=all_cols.index("arrest") if "arrest" in all_cols else min(1, len(all_cols) - 1)
+        "Event column (1 = event observed, 0 = censored)",
+        all_cols,
+        index=all_cols.index("arrest") if "arrest" in all_cols else min(1, len(all_cols) - 1),
     )
 
 with st.container(border=True):
     st.markdown("**Kaplan-Meier**")
-    group_options = ["(none — one overall curve)"] + [c for c in all_cols if c not in (duration_col, event_col)]
+    group_options = ["(none — one overall curve)"] + [
+        c for c in all_cols if c not in (duration_col, event_col)
+    ]
     group_col = st.selectbox("Compare groups by (optional, needs exactly 2 groups)", group_options)
 
     if st.button("Compute survival curve", icon=":material/play_arrow:"):
@@ -49,7 +63,10 @@ with st.container(border=True):
             if group_col == "(none — one overall curve)":
                 result = {"mode": "single", "km": sv.kaplan_meier(df[duration_col], df[event_col])}
             else:
-                result = {"mode": "compare", "compare": sv.compare_groups(df, duration_col, event_col, group_col)}
+                result = {
+                    "mode": "compare",
+                    "compare": sv.compare_groups(df, duration_col, event_col, group_col),
+                }
             st.session_state.surv_result = result
         except Exception as e:
             st.error(f"Failed: {e}")

@@ -1,3 +1,5 @@
+"""Data prep page: review and apply the cleaning plan."""
+
 import pandas as pd
 import streamlit as st
 
@@ -15,7 +17,9 @@ if df is None or target is None:
 
 if st.session_state.prepped_df is not None:
     with st.container(border=True):
-        st.info(f"A cleaned dataset is active: {len(st.session_state.prepped_df):,} rows × {len(st.session_state.prepped_df.columns)} columns. Train will use it.")
+        st.info(
+            f"A cleaned dataset is active: {len(st.session_state.prepped_df):,} rows × {len(st.session_state.prepped_df.columns)} columns. Train will use it."
+        )
         if st.button("Discard and start over from the raw data", icon=":material/undo:"):
             st.session_state.prepped_df = None
             st.session_state.prep_plan = None
@@ -29,7 +33,9 @@ if plan is None:
     st.stop()
 
 if not plan:
-    st.success("Nothing to clean — no missing values, duplicates, high-cardinality columns, or heavy outliers found.")
+    st.success(
+        "Nothing to clean — no missing values, duplicates, high-cardinality columns, or heavy outliers found."
+    )
     st.stop()
 
 with st.container(border=True):
@@ -60,9 +66,13 @@ if st.session_state.prepped_df is not None:
     with col_a, st.container(border=True, height="stretch"):
         st.caption("Raw")
         st.dataframe(df.head(10), width="stretch")
-        st.caption(f"{len(df):,} rows × {len(df.columns)} columns, {int(df.isna().sum().sum())} missing values")
+        st.caption(
+            f"{len(df):,} rows × {len(df.columns)} columns, {int(df.isna().sum().sum())} missing values"
+        )
     with col_b, st.container(border=True, height="stretch"):
         st.caption("Cleaned")
         st.dataframe(st.session_state.prepped_df.head(10), width="stretch")
         cleaned = st.session_state.prepped_df
-        st.caption(f"{len(cleaned):,} rows × {len(cleaned.columns)} columns, {int(cleaned.isna().sum().sum())} missing values")
+        st.caption(
+            f"{len(cleaned):,} rows × {len(cleaned.columns)} columns, {int(cleaned.isna().sum().sum())} missing values"
+        )

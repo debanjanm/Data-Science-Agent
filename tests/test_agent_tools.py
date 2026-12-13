@@ -27,16 +27,18 @@ def _sample_df() -> pd.DataFrame:
     event = RNG.integers(0, 2, N)
     count_target = RNG.poisson(5, N)
     binary_target = RNG.integers(0, 2, N)
-    return pd.DataFrame({
-        "x1": x1,
-        "x2": x2,
-        "group2": group2,
-        "group3": group3,
-        "duration": duration,
-        "event": event,
-        "count_target": count_target,
-        "binary_target": binary_target,
-    })
+    return pd.DataFrame(
+        {
+            "x1": x1,
+            "x2": x2,
+            "group2": group2,
+            "group3": group3,
+            "duration": duration,
+            "event": event,
+            "count_target": count_target,
+            "binary_target": binary_target,
+        }
+    )
 
 
 def test_tool_count_without_model():
@@ -47,7 +49,9 @@ def test_tool_count_without_model():
 
 
 def test_tool_count_with_model():
-    tools = build_tools(_sample_df(), model=object())  # any truthy stand-in — never actually called here
+    tools = build_tools(
+        _sample_df(), model=object()
+    )  # any truthy stand-in — never actually called here
     names = {t.name for t in tools}
     assert "smart_sql_query" in names
     assert len(tools) == 27
@@ -79,7 +83,9 @@ def test_hypothesis_test_tool_callable_and_matches_direct_call():
     tools = {t.name: t for t in build_tools(df)}
     from ai import stats_tests as sx
 
-    via_tool = _invoke(tools, "compare_two_groups", {"numeric_column": "x1", "group_column": "group2"})
+    via_tool = _invoke(
+        tools, "compare_two_groups", {"numeric_column": "x1", "group_column": "group2"}
+    )
     direct = sx.compare_two_groups(df["x1"], df["group2"])
     assert via_tool["test"] == direct["test"]
     assert via_tool["p_value"] == direct["p_value"]
@@ -90,19 +96,29 @@ def test_glm_tool_callable():
     suggestion = _invoke(tools, "suggest_glm_family", {"target_column": "binary_target"})
     assert suggestion["family"] == "binomial"
 
-    fit = _invoke(tools, "fit_glm_model", {"target_column": "binary_target", "predictor_columns": ["x1", "x2"], "family": "binomial"})
+    fit = _invoke(
+        tools,
+        "fit_glm_model",
+        {"target_column": "binary_target", "predictor_columns": ["x1", "x2"], "family": "binomial"},
+    )
     assert "coefficients" in fit and "aic" in fit
 
 
 def test_timeseries_tool_callable():
     tools = {t.name: t for t in build_tools(_sample_df())}
     result = _invoke(tools, "check_series_stationarity", {"column": "x1"})
-    assert result["verdict"] in ("stationary", "non-stationary", "inconclusive (ADF and KPSS disagree)")
+    assert result["verdict"] in (
+        "stationary",
+        "non-stationary",
+        "inconclusive (ADF and KPSS disagree)",
+    )
 
 
 def test_survival_tool_callable():
     tools = {t.name: t for t in build_tools(_sample_df())}
-    result = _invoke(tools, "compute_kaplan_meier", {"duration_column": "duration", "event_column": "event"})
+    result = _invoke(
+        tools, "compute_kaplan_meier", {"duration_column": "duration", "event_column": "event"}
+    )
     assert result["n"] == N
 
 
@@ -110,20 +126,28 @@ def test_bayesian_tool_callable():
     # Slower (MCMC) — one call is enough to confirm the wrapping works;
     # agentic_ds/bayesian.py's own tests already cover correctness.
     tools = {t.name: t for t in build_tools(_sample_df())}
-    result = _invoke(tools, "fit_bayesian_model", {"target_column": "binary_target", "predictor_columns": ["x1"], "family": "logistic"})
+    result = _invoke(
+        tools,
+        "fit_bayesian_model",
+        {"target_column": "binary_target", "predictor_columns": ["x1"], "family": "logistic"},
+    )
     assert "coefficients" in result and "max_rhat" in result
 
 
 def test_bad_column_name_returns_error_json_instead_of_raising():
     tools = {t.name: t for t in build_tools(_sample_df())}
-    result = _invoke(tools, "compare_two_groups", {"numeric_column": "does_not_exist", "group_column": "group2"})
+    result = _invoke(
+        tools, "compare_two_groups", {"numeric_column": "does_not_exist", "group_column": "group2"}
+    )
     assert "error" in result
 
 
 def test_wrong_group_count_returns_error_json_instead_of_raising():
     tools = {t.name: t for t in build_tools(_sample_df())}
     # group3 has 3 levels; compare_two_groups needs exactly 2 — should error, not raise.
-    result = _invoke(tools, "compare_two_groups", {"numeric_column": "x1", "group_column": "group3"})
+    result = _invoke(
+        tools, "compare_two_groups", {"numeric_column": "x1", "group_column": "group3"}
+    )
     assert "error" in result
 
 

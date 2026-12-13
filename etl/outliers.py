@@ -4,6 +4,7 @@ import pandas as pd
 
 
 def detect_outliers(df: pd.DataFrame, column: str) -> dict:
+    """IQR-fence outlier counts for one numeric column."""
     series = pd.to_numeric(df[column], errors="coerce").dropna()
     if series.empty:
         return {"column": column, "error": "no numeric values"}

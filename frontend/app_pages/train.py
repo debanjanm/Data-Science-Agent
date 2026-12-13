@@ -1,3 +1,5 @@
+"""Train page."""
+
 import streamlit as st
 
 from ai.modeling import CLASSIFICATION_ZOO, REGRESSION_ZOO, train_leaderboard
@@ -32,7 +34,9 @@ if submitted:
         st.error("Pick at least one model.")
     else:
         with st.spinner(f"Training {len(model_names)} model(s)..."):
-            result = train_leaderboard(df, target, task_type, model_names=model_names, test_size=test_size)
+            result = train_leaderboard(
+                df, target, task_type, model_names=model_names, test_size=test_size
+            )
         st.session_state.train_result = result
         st.session_state.selected_model = result["leaderboard"].iloc[0]["model"]
         st.success("Done.")

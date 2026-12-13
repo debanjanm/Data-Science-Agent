@@ -1,10 +1,12 @@
+"""Leaderboard page."""
+
 import pickle
 
 import pandas as pd
 import streamlit as st
+from ui_helpers import narrative_button
 
 from ai.modeling import PARAM_GRIDS, feature_importance, score_pipeline, shap_importance, tune_model
-from ui_helpers import narrative_button
 
 st.title("Leaderboard")
 
@@ -29,9 +31,15 @@ with st.container(border=True):
         leaderboard,
         width="stretch",
         hide_index=True,
-        column_config={primary_metric: st.column_config.ProgressColumn(primary_metric, min_value=0, max_value=1)}
-        if primary_metric == "accuracy"
-        else None,
+        column_config=(
+            {
+                primary_metric: st.column_config.ProgressColumn(
+                    primary_metric, min_value=0, max_value=1
+                )
+            }
+            if primary_metric == "accuracy"
+            else None
+        ),
     )
     st.bar_chart(leaderboard.set_index("model")[primary_metric])
     st.download_button(
@@ -85,13 +93,19 @@ with st.container(border=True):
     if model_name in PARAM_GRIDS:
         if st.button(f"Tune {model_name} (RandomizedSearchCV)", icon=":material/tune:"):
             with st.spinner("Searching hyperparameters..."):
-                tuned = tune_model(model_name, pipeline, result["X_train"], result["y_train"], task_type)
+                tuned = tune_model(
+                    model_name, pipeline, result["X_train"], result["y_train"], task_type
+                )
             new_metrics = score_pipeline(tuned, X_test, y_test, task_type)
             result["pipelines"][model_name] = tuned
             row = result["leaderboard"]["model"] == model_name
             for metric, value in new_metrics.items():
                 result["leaderboard"].loc[row, metric] = value
-            result["leaderboard"] = result["leaderboard"].sort_values(primary_metric, ascending=False).reset_index(drop=True)
+            result["leaderboard"] = (
+                result["leaderboard"]
+                .sort_values(primary_metric, ascending=False)
+                .reset_index(drop=True)
+            )
             st.success(f"Tuned. New {primary_metric}: {new_metrics[primary_metric]}")
             st.rerun()
     else:

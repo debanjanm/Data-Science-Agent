@@ -1,10 +1,12 @@
+"""Time series page."""
+
 import json
 
 import pandas as pd
 import streamlit as st
+from ui_helpers import metric_row, narrative_button
 
 from ai import timeseries as ts
-from ui_helpers import metric_row, narrative_button
 
 st.title("Time series")
 st.caption("Stationarity, decomposition, autocorrelation, and a small ARIMA fit + forecast.")
@@ -12,7 +14,9 @@ st.caption("Stationarity, decomposition, autocorrelation, and a small ARIMA fit 
 with st.container(border=True):
     if st.button("Load a synthetic monthly series (demo)", icon=":material/lightbulb:"):
         st.session_state.ts_series = ts.synthetic_monthly_series()
-        st.session_state.ts_source_label = "synthetic: monthly series (trend + yearly seasonality + noise — not real data)"
+        st.session_state.ts_source_label = (
+            "synthetic: monthly series (trend + yearly seasonality + noise — not real data)"
+        )
         st.session_state.ts_arima_result = None
         st.rerun()
 
@@ -34,10 +38,16 @@ with st.container(border=True):
                     if date_col == "(row order)":
                         series = df[value_col].reset_index(drop=True)
                     else:
-                        series = df.dropna(subset=[date_col, value_col]).set_index(date_col)[value_col].sort_index()
+                        series = (
+                            df.dropna(subset=[date_col, value_col])
+                            .set_index(date_col)[value_col]
+                            .sort_index()
+                        )
                     series.name = value_col
                     st.session_state.ts_series = series
-                    st.session_state.ts_source_label = f"{st.session_state.source_label} · {value_col}"
+                    st.session_state.ts_source_label = (
+                        f"{st.session_state.source_label} · {value_col}"
+                    )
                     st.session_state.ts_arima_result = None
                     st.rerun()
             else:
@@ -66,7 +76,9 @@ with st.container(border=True):
 
 with st.container(border=True):
     st.markdown("**Seasonal decomposition**")
-    period = st.number_input("Period (e.g. 12 for monthly data with yearly seasonality)", min_value=2, value=12)
+    period = st.number_input(
+        "Period (e.g. 12 for monthly data with yearly seasonality)", min_value=2, value=12
+    )
     if len(series) >= 2 * period:
         components = ts.decompose(series, period=period)
         st.line_chart(components[["trend", "seasonal"]])
@@ -104,7 +116,9 @@ with st.container(border=True):
 
     if st.button("Fit ARIMA", icon=":material/play_arrow:"):
         try:
-            st.session_state.ts_arima_result = ts.fit_arima(series, order=(p, d, q), forecast_steps=steps)
+            st.session_state.ts_arima_result = ts.fit_arima(
+                series, order=(p, d, q), forecast_steps=steps
+            )
         except Exception as e:
             st.error(f"Fit failed: {e}")
 
@@ -115,7 +129,9 @@ with st.container(border=True):
         else:
             st.warning(ts.interpret_arima(arima_result))
 
-        metric_row({"aic": arima_result["aic"], "bic": arima_result["bic"], "n_obs": arima_result["n_obs"]})
+        metric_row(
+            {"aic": arima_result["aic"], "bic": arima_result["bic"], "n_obs": arima_result["n_obs"]}
+        )
 
         st.caption("Coefficients")
         st.dataframe(arima_result["coefficients"], width="stretch", hide_index=True)

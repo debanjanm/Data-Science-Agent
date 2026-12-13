@@ -11,10 +11,10 @@ renamed this API (`hdi_prob` -> `ci_prob`/`ci_kind`) after most online
 examples were written.
 """
 
+import arviz as az
 import numpy as np
 import pandas as pd
 import pymc as pm
-import arviz as az
 
 from ai.glm import detect_family
 
@@ -55,7 +55,7 @@ def fit_bayesian(
     tune: int = 500,
     chains: int = 2,
     seed: int = 42,
-):
+) -> az.InferenceData:
     """Returns an arviz InferenceData with both the posterior and posterior
     predictive samples attached.
     """
@@ -80,21 +80,38 @@ def fit_bayesian(
         else:
             raise ValueError(f"Unknown family '{family}'. Choose one of: {FAMILIES}")
 
-        idata = pm.sample(draws=draws, tune=tune, chains=chains, random_seed=seed, progressbar=False)
-        pm.sample_posterior_predictive(idata, random_seed=seed, progressbar=False, extend_inferencedata=True)
+        idata = pm.sample(
+            draws=draws, tune=tune, chains=chains, random_seed=seed, progressbar=False
+        )
+        pm.sample_posterior_predictive(
+            idata, random_seed=seed, progressbar=False, extend_inferencedata=True
+        )
 
     return idata
 
 
-def summarize(idata) -> dict:
+def summarize(idata: az.InferenceData) -> dict:
     """Coefficient table (mean, sd, 94% HDI) + convergence diagnostics, in
     a plain-dict shape the UI and narrative layer can both consume.
     """
-    raw = az.summary(idata, var_names=["intercept", "beta", "sigma"], ci_prob=HDI_PROB, ci_kind="hdi", filter_vars="like")
-    raw = raw.rename(columns={f"hdi{int(HDI_PROB * 100)}_lb": "hdi_lower", f"hdi{int(HDI_PROB * 100)}_ub": "hdi_upper"})
+    raw = az.summary(
+        idata,
+        var_names=["intercept", "beta", "sigma"],
+        ci_prob=HDI_PROB,
+        ci_kind="hdi",
+        filter_vars="like",
+    )
+    raw = raw.rename(
+        columns={
+            f"hdi{int(HDI_PROB * 100)}_lb": "hdi_lower",
+            f"hdi{int(HDI_PROB * 100)}_ub": "hdi_upper",
+        }
+    )
     raw = raw.reset_index().rename(columns={"index": "term"})
 
-    coefficients = raw[["term", "mean", "sd", "hdi_lower", "hdi_upper", "r_hat", "ess_bulk"]].to_dict("records")
+    coefficients = raw[
+        ["term", "mean", "sd", "hdi_lower", "hdi_upper", "r_hat", "ess_bulk"]
+    ].to_dict("records")
     max_rhat = float(raw["r_hat"].max())
 
     return {
@@ -106,9 +123,12 @@ def summarize(idata) -> dict:
     }
 
 
-def posterior_predictive_samples(idata, n: int = 500, seed: int = 42) -> np.ndarray:
+def posterior_predictive_samples(
+    idata: az.InferenceData, n: int = 500, seed: int = 42
+) -> np.ndarray:
     """A flat sample of simulated outcomes for a posterior-predictive-check
-    plot (observed vs. simulated distribution)."""
+    plot (observed vs. simulated distribution).
+    """
     rng = np.random.default_rng(seed)
     values = idata.posterior_predictive["obs"].to_numpy().reshape(-1)
     if len(values) > n:
@@ -118,7 +138,9 @@ def posterior_predictive_samples(idata, n: int = 500, seed: int = 42) -> np.ndar
 
 def interpret(summary: dict) -> str:
     """Rule-based, always-available floor — no LLM required."""
-    sentence = f"{summary['max_rhat']} max r-hat, {summary['min_ess_bulk']} min effective sample size."
+    sentence = (
+        f"{summary['max_rhat']} max r-hat, {summary['min_ess_bulk']} min effective sample size."
+    )
     if not summary["converged"]:
         sentence += f" WARNING: r-hat > {RHAT_THRESHOLD} — sampling may not have converged, treat results cautiously."
     non_predictor_terms = {"sigma"}

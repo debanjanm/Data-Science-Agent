@@ -21,3 +21,32 @@ jobs:
       # The LLM-facing tests use stubs, so no API key or network is needed.
       - name: Run tests
         run: python -m pytest tests -q
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install black isort ruff
+      - name: black
+        run: black --check .
+      - name: isort
+        run: isort --check-only .
+      # ruff enforces type hints (ANN), docstrings (D) and complexity <= 10 (C901).
+      - name: ruff
+        run: ruff check .
+
+  typecheck:
+    runs-on: ubuntu-latest
+    continue-on-error: true  # advisory until the Streamlit pages are fully typed
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt mypy pandas-stubs
+      - run: mypy ai etl backend evals examples frontend

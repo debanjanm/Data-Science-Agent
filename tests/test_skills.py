@@ -1,6 +1,6 @@
 """Runnable self-check for the Phase 9b skill loader.
 
-    python -m tests.test_skills
+python -m tests.test_skills
 """
 
 from ai.skills import load_skills, skill_menu
@@ -9,7 +9,13 @@ from ai.skills import load_skills, skill_menu
 def test_all_five_skills_load_with_required_fields():
     skills = load_skills()
     names = {s["name"] for s in skills}
-    assert names == {"ab_testing", "eda_report", "glm_diagnosis", "trend_check", "survival_comparison"}
+    assert names == {
+        "ab_testing",
+        "eda_report",
+        "glm_diagnosis",
+        "trend_check",
+        "survival_comparison",
+    }
     for s in skills:
         assert s["description"], f"{s['name']} has no description"
         assert s["instructions"], f"{s['name']} has no instructions"

@@ -1,6 +1,6 @@
 """Run the pipeline end to end on a built-in dataset, no UI and no API key.
 
-    python -m examples.quickstart [iris|wine|breast_cancer|diabetes]
+python -m examples.quickstart [iris|wine|breast_cancer|diabetes]
 """
 
 import sys
@@ -11,6 +11,7 @@ from etl.loaders import BUILT_IN_TARGETS, load_builtin
 
 
 def main(name: str = "iris") -> None:
+    """Clean a built-in dataset, train the leaderboard and print it."""
     df, target = load_builtin(name), BUILT_IN_TARGETS[name]
     plan = propose_plan(df, target)
     print(f"{name}: {len(df)} rows, {len(plan)} cleaning step(s) proposed")
