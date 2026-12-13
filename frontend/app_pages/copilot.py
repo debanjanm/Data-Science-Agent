@@ -1,9 +1,9 @@
 import streamlit as st
 
-from agentic_ds.agent_tools import run_agent
-from agentic_ds.llm import get_chat_model, narrative_available
+from ai.agent_tools import run_agent
+from ai.llm import get_chat_model, narrative_available
 
-MEMORY_DB = "data/agentic_ds.db"
+from ai.agent_tools import DEFAULT_MEMORY_DB as MEMORY_DB
 
 st.title("Copilot")
 st.caption("Ask anything about the current dataset — hypothesis tests, GLM/Bayesian models, trends, survival, or a raw data question. It picks the right tool(s) for the question.")

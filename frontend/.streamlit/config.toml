@@ -1,4 +1,4 @@
-# Neobrutalist base theme. Borders/shadows/page color live in agentic_ds/theme.py.
+# Neobrutalist base theme. Borders/shadows/page color live in frontend/theme.py.
 # Keep backgroundColor white: dataframes render on it; the page color is painted by CSS.
 
 [theme]

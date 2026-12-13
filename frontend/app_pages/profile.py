@@ -2,8 +2,8 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from agentic_ds.eda import correlation_matrix, detect_outliers, numeric_summary, rule_based_narrative, schema_overview, top_correlated_pairs, top_value_counts
-from agentic_ds.ui_helpers import metric_row, narrative_button
+from ai.eda import correlation_matrix, detect_outliers, numeric_summary, rule_based_narrative, schema_overview, top_correlated_pairs, top_value_counts
+from ui_helpers import metric_row, narrative_button
 
 st.title("Data profile")
 

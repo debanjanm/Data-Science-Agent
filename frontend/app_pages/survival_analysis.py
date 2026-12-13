@@ -4,8 +4,8 @@ import pandas as pd
 import streamlit as st
 from lifelines.datasets import load_rossi
 
-from agentic_ds import survival as sv
-from agentic_ds.ui_helpers import metric_row, narrative_button
+from ai import survival as sv
+from ui_helpers import metric_row, narrative_button
 
 st.title("Survival analysis")
 st.caption("Kaplan-Meier survival curves, the log-rank test, and Cox proportional hazards regression.")

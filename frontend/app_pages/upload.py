@@ -1,8 +1,8 @@
 import pandas as pd
 import streamlit as st
 
-from agentic_ds.data_io import BUILT_IN_DATASETS, BUILT_IN_TARGETS, load_builtin, load_csv
-from agentic_ds.modeling import detect_task_type
+from ai.data_io import BUILT_IN_DATASETS, BUILT_IN_TARGETS, load_builtin, load_csv
+from ai.modeling import detect_task_type
 
 st.title("Upload & target")
 st.caption("Pick a dataset, then tell us what you want to predict.")

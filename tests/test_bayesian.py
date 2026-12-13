@@ -9,7 +9,7 @@ convergence diagnostics are actually reported.
 import numpy as np
 import pandas as pd
 
-from agentic_ds import bayesian as bys
+from ai import bayesian as bys
 
 RNG = np.random.default_rng(7)
 DRAWS, TUNE, CHAINS = 400, 400, 2  # low but not the UI default — keeps the test quick

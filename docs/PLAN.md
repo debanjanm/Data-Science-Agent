@@ -206,17 +206,17 @@ unrequested link between two independent problem types.
 Verified before committing to any of these (installed + smoke-tested in
 this repo's `.venv`, not assumed):
 
-- **`agentic_ds/stats_tests.py`** (Phase 4) — `scipy.stats`. Already an
+- **`ai/stats_tests.py`** (Phase 4) — `scipy.stats`. Already an
   installed transitive dependency (via scikit-learn); Phase 4 makes it a
   direct one since it's now called directly, not just through sklearn.
-- **`agentic_ds/glm.py`** (Phase 5) — `statsmodels`. Chosen over trying to
+- **`ai/glm.py`** (Phase 5) — `statsmodels`. Chosen over trying to
   stretch sklearn's `PoissonRegressor`/`GammaRegressor`/`TweedieRegressor`
   into this role: those fit coefficients but don't give p-values,
   confidence intervals, or deviance — and inference output *is* the point
   of a GLM page (the AutoML leaderboard already covers "just predict
   well"). Verified: installs cleanly, `sm.GLM(..., family=sm.families.Poisson()).fit()`
   runs and returns a real summary table.
-- **`agentic_ds/bayesian.py`** (Phase 6) — `pymc` + `arviz`. Verified:
+- **`ai/bayesian.py`** (Phase 6) — `pymc` + `arviz`. Verified:
   both install in ~20s with no compiler issues, and a small 2-predictor
   Bayesian linear regression (500 draws, 500 tune, 2 chains) samples in
   ~9 seconds and recovers the true synthetic coefficients. Slow enough
@@ -258,7 +258,7 @@ as the rest of the app: degrades to a rule-based sentence
 ("p = 0.031 < 0.05 → reject H0 at the 5% level") with no API key, never a
 hard requirement to get *a* result — only the phrasing improves with a key.
 
-New: `app_pages/hypothesis_testing.py`, `agentic_ds/stats_tests.py`,
+New: `frontend/app_pages/hypothesis_testing.py`, `ai/stats_tests.py`,
 `tests/test_stats_tests.py` (verifies each test's output against
 `scipy.stats` called directly, and that the assumption-check logic
 actually switches branches — normal→t-test/ANOVA vs.
@@ -330,7 +330,7 @@ plot. The agent auto-suggests a family from the target's shape (integers
 → Poisson, then check dispersion; 0/1 → Binomial; positive + skewed →
 Gamma) and the user can override before fitting.
 
-New: `app_pages/statistical_modeling.py`, `agentic_ds/glm.py`,
+New: `frontend/app_pages/statistical_modeling.py`, `ai/glm.py`,
 `tests/test_glm.py` (Poisson and negative-binomial GLMs recover known
 synthetic coefficients within tolerance; family auto-suggestion verified
 for all 4 auto-detectable shapes — binomial/poisson/gamma/gaussian —
@@ -361,7 +361,7 @@ columns changed shape (`hdi94_lb`/`hdi94_ub` rather than the `hdi_3%`/
 `hdi_97%` names most online examples still show, since arviz now supports
 both HDI and equal-tailed intervals via `ci_kind`). Found by running the
 actual installed version rather than trusting memory of the API —
-`agentic_ds/bayesian.py`'s docstring calls this out so it doesn't get
+`ai/bayesian.py`'s docstring calls this out so it doesn't get
 "fixed" back to the wrong names later.
 
 Verified live end-to-end (Diabetes example, overridden to `linear` past
@@ -388,7 +388,7 @@ Shares its target/predictor picker with the GLM page (same input shape,
 different backend); default draws/tune/chains kept low (per the verified
 ~9s benchmark above) with an "advanced" expander for raising them.
 
-New: `app_pages/bayesian_modeling.py`, `agentic_ds/bayesian.py`,
+New: `frontend/app_pages/bayesian_modeling.py`, `ai/bayesian.py`,
 `tests/test_bayesian.py` (posterior means recover known synthetic
 coefficients within a generous tolerance across all 3 families — MCMC is
 stochastic, fixed seed — r_hat/ESS actually reported not dropped, and a
@@ -424,7 +424,7 @@ version — used `result_object=True` for both to get named attributes
 (`.statistic`, `.pvalue`) instead of chasing tuple positions that are
 about to change meaning.
 
-New: `agentic_ds/timeseries.py`, `app_pages/timeseries.py`,
+New: `ai/timeseries.py`, `frontend/app_pages/timeseries.py`,
 `tests/test_timeseries.py` (a trending series is correctly flagged
 non-stationary and reaches stationarity after differencing; a genuinely
 autocorrelated series is distinguished from white noise via Ljung-Box;
@@ -468,7 +468,7 @@ Concordance index already gives an honest "how good is this model"
 number without it; revisit if someone specifically needs the assumption
 check.
 
-New: `agentic_ds/survival.py`, `app_pages/survival_analysis.py`,
+New: `ai/survival.py`, `frontend/app_pages/survival_analysis.py`,
 `tests/test_survival.py` — Cox coefficients recovered within tolerance on
 synthetic exponential-hazard data with a known true log-hazard-ratio, the
 log-rank test verified to both catch a genuine 3x hazard difference and
@@ -527,7 +527,7 @@ theme references, no functional changes:
   `st.subheader()` + `st.divider()` into `st.container(border=True)` —
   the skill's design.md explicitly flags dividers as heavy; bordered
   cards give the same section separation without the extra visual weight.
-- **`agentic_ds/ui_helpers.py`**: one new shared helper, `metric_row()`,
+- **`ai/ui_helpers.py`**: one new shared helper, `metric_row()`,
   replacing the five raw `st.json(fit_stats)` dumps (Leaderboard, GLM,
   Bayesian, time series, survival) with proper `st.metric` KPI cards.
 - **KPI headers**: Upload (rows/columns/missing), Leaderboard (best
@@ -550,7 +550,7 @@ outlier metric row (replacing raw JSON), Leaderboard's KPI header, GLM's
 metric-row fit stats with the overdispersion warning correctly rendering
 in orange, and Hypothesis testing's example buttons wrapping naturally
 across 3 rows instead of a fixed grid. Full test suite re-run afterward
-(unchanged — this was a display-only pass, no `agentic_ds/` logic
+(unchanged — this was a display-only pass, no `ai/` logic
 touched) to confirm nothing broke.
 
 ## Phase 9 — Skills & Tools architecture — 9a/9b/9c Done, 9d not yet built
@@ -572,7 +572,7 @@ any future entry point) to reach the methods that already exist.
 **Two layers, not one**, because they solve different problems:
 
 - **Tools** — LLM-callable wrappers around functions that already exist
-  in `agentic_ds/`. A tool is "call `compare_two_groups`." No new
+  in `ai/`. A tool is "call `compare_two_groups`." No new
   analysis code, just a function-calling interface on top of what Phases
   1-8 already built.
 - **Skills** — reusable multi-step playbooks (which tool(s) to call, in
@@ -644,7 +644,7 @@ mapped to tools that already exist above:
   the Survival analysis page's group-comparison flow, conversational.
 
 **Phasing**:
-- **9a — Tools — Done**: `agentic_ds/agent_tools.py`, one `build_tools(df,
+- **9a — Tools — Done**: `ai/agent_tools.py`, one `build_tools(df,
   source_label, model, memory_db)` factory returning 26 tools (27 with a
   model passed, for `smart_sql_query`) as closures bound to that
   DataFrame — the exact inventory planned above, one tool per bullet.
@@ -672,7 +672,7 @@ mapped to tools that already exist above:
   frontmatter (`name`/`description`) + a numbered playbook naming exact
   Phase-9a tool names in call order — `ab_testing.md`, `eda_report.md`,
   `glm_diagnosis.md`, `trend_check.md`, `survival_comparison.md`.
-  `agentic_ds/skills.py` — `load_skills()`/`skill_menu()` — hand-rolled
+  `ai/skills.py` — `load_skills()`/`skill_menu()` — hand-rolled
   frontmatter parsing (two flat fields, splitting on `---` is shorter than
   adding `pyyaml` for it) rather than a new dependency. `ab_testing.md`
   documents its own gap up front (no sample-size/power tool exists) rather
@@ -684,7 +684,7 @@ mapped to tools that already exist above:
   (`model.bind_tools(tools)`) with the Phase 9b skill menu folded into the
   system prompt, then loops call→run-requested-tools→feed-back-as-
   `ToolMessage` up to `MAX_TOOL_CALLS=6` or until the model stops
-  requesting tools. `app_pages/copilot.py` now calls this instead of
+  requesting tools. `frontend/app_pages/copilot.py` now calls this instead of
   `nl_to_sql` directly — `smart_sql_query` is one tool among 26, not the
   only one, closing the actual journey gap this whole phase was named for
   (Copilot can now run a hypothesis test, fit a GLM, check stationarity,

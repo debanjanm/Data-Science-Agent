@@ -12,7 +12,7 @@ import json
 import numpy as np
 import pandas as pd
 
-from agentic_ds.agent_tools import build_tools
+from ai.agent_tools import build_tools
 
 RNG = np.random.default_rng(0)
 N = 200
@@ -77,7 +77,7 @@ def test_eda_tools_callable():
 def test_hypothesis_test_tool_callable_and_matches_direct_call():
     df = _sample_df()
     tools = {t.name: t for t in build_tools(df)}
-    from agentic_ds import stats_tests as sx
+    from ai import stats_tests as sx
 
     via_tool = _invoke(tools, "compare_two_groups", {"numeric_column": "x1", "group_column": "group2"})
     direct = sx.compare_two_groups(df["x1"], df["group2"])

@@ -8,7 +8,7 @@ logic actually switches branches when assumptions fail.
 import numpy as np
 from scipy import stats as scipy_stats
 
-from agentic_ds import stats_tests as st
+from ai import stats_tests as st
 
 RNG = np.random.default_rng(42)
 

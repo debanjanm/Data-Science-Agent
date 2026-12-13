@@ -6,7 +6,7 @@
 import numpy as np
 import pandas as pd
 
-from agentic_ds.data_prep import apply_plan, propose_plan
+from ai.data_prep import apply_plan, propose_plan
 
 
 def test_propose_and_apply():

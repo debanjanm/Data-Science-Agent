@@ -11,7 +11,7 @@ exactly the kind of thing ponytail says needs one runnable check.
 import pandas as pd
 from langchain_core.messages import AIMessage
 
-from agentic_ds.agent_tools import build_tools, run_agent
+from ai.agent_tools import build_tools, run_agent
 
 DF = pd.DataFrame({"x": [1, 2, 3, 4, 5], "group": ["a", "a", "b", "b", "b"]})
 

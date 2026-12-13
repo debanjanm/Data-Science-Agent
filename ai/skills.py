@@ -6,7 +6,7 @@ hand-rolled parser is shorter than adding `pyyaml` for that.
 
 from pathlib import Path
 
-SKILLS_DIR = Path(__file__).resolve().parent.parent / "skills"
+SKILLS_DIR = Path(__file__).resolve().parent / "skills"
 
 
 def _parse_skill_file(path: Path) -> dict:

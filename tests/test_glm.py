@@ -7,7 +7,7 @@ right shape, and fitted coefficients recover known synthetic ground truth.
 import numpy as np
 import pandas as pd
 
-from agentic_ds import glm
+from ai import glm
 
 RNG = np.random.default_rng(42)
 
