@@ -1,4 +1,4 @@
-"""Dataset loading: built-in sklearn datasets or an uploaded CSV.
+"""ETL: dataset loading: built-in sklearn datasets or an uploaded CSV.
 
 Kept dependency-light on purpose (sklearn only, no seaborn) — enough to
 demo both classification and regression task types.

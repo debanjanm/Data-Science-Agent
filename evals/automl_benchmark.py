@@ -17,7 +17,7 @@ import numpy as np
 from sklearn.dummy import DummyClassifier, DummyRegressor
 from sklearn.model_selection import train_test_split
 
-from ai.data_io import BUILT_IN_TARGETS, load_builtin
+from etl.loaders import BUILT_IN_TARGETS, load_builtin
 from ai.modeling import detect_task_type, train_leaderboard
 
 DATASETS = ("iris", "wine", "breast_cancer", "diabetes")

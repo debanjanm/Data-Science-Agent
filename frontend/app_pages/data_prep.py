@@ -1,7 +1,7 @@
 import pandas as pd
 import streamlit as st
 
-from ai.data_prep import apply_plan, propose_plan
+from etl.cleaning import apply_plan, propose_plan
 
 st.title("Data prep")
 st.caption("Propose a cleaning plan, review it, then apply only what you approve.")

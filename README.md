@@ -30,11 +30,27 @@ else works without it. Copilot is a real tool-calling agent (26 tools —
 every hypothesis test, GLM, Bayesian, ARIMA, Cox, plus NL-to-SQL — guided
 by 5 `ai/skills/*.md` playbooks), not just a SQL box.
 
+## Backend API
+
+```bash
+scripts/backend.sh        # http://localhost:8000/docs
+```
+
+Upload a CSV or pick a built-in dataset, then profile, clean, train the
+AutoML leaderboard, predict, or ask the Copilot (needs `OPENROUTER_API_KEY`).
+Datasets live in memory, so they are lost on restart.
+
+## Clean a CSV from the command line
+
+```bash
+python -m etl data/raw.csv --target label --out artifacts/clean.csv
+```
+
 ## Self-check
 
 ```bash
 python3 -m tests.test_modeling
-python3 -m tests.test_data_prep
+python3 -m tests.test_etl_cleaning
 python3 -m tests.test_sql_safety
 python3 -m tests.test_stats_tests
 python3 -m tests.test_glm
@@ -51,10 +67,12 @@ Or everything at once: `pytest`.
 ## Layout
 
 ```
+etl/        dataset loading (loaders.py) and rule-based cleaning (cleaning.py); CLI: python -m etl
 ai/         analysis and agent code: AutoML, stats tests, GLM, Bayesian, time series, survival, SQL, agent tools
   skills/   markdown playbooks the Copilot loads
+backend/    FastAPI service over etl/ and ai/ (app/main.py, routes.py, store.py)
 frontend/   Streamlit app (app.py, app_pages/, theme, .streamlit/)
-scripts/    run.sh
+scripts/    run.sh, backend.sh
 evals/      benchmarks (python -m evals.automl_benchmark)
 tests/      one module per area; `pytest` runs all
 docs/       PLAN.md (product design and roadmap)

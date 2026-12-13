@@ -1,7 +1,7 @@
 import pandas as pd
 import streamlit as st
 
-from ai.data_io import BUILT_IN_DATASETS, BUILT_IN_TARGETS, load_builtin, load_csv
+from etl.loaders import BUILT_IN_DATASETS, BUILT_IN_TARGETS, load_builtin, load_csv
 from ai.modeling import detect_task_type
 
 st.title("Upload & target")

@@ -6,7 +6,7 @@ target/predictor/family picker)."""
 
 import streamlit as st
 
-from ai.data_io import load_builtin
+from etl.loaders import load_builtin
 from ai.llm import generate_narrative, narrative_available
 
 

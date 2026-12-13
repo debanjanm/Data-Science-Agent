@@ -1,12 +1,12 @@
 """Runnable self-check for the data-prep propose/apply logic.
 
-    python -m tests.test_data_prep
+    python -m tests.test_etl_cleaning
 """
 
 import numpy as np
 import pandas as pd
 
-from ai.data_prep import apply_plan, propose_plan
+from etl.cleaning import apply_plan, propose_plan
 
 
 def test_propose_and_apply():
