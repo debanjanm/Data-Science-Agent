@@ -69,12 +69,13 @@ Or everything at once: `pytest`.
 ## Layout
 
 ```
-etl/        dataset loading (loaders.py) and rule-based cleaning (cleaning.py); CLI: python -m etl
+etl/        dataset loading, rule-based cleaning, outlier detection; CLI: python -m etl (imports nothing from ai/backend/frontend)
 ai/         analysis and agent code: AutoML, stats tests, GLM, Bayesian, time series, survival, SQL, agent tools
   skills/   markdown playbooks the Copilot loads
 backend/    FastAPI service over etl/ and ai/ (app/main.py, routes.py, store.py)
 frontend/   Streamlit app (app.py, app_pages/, theme, .streamlit/)
 scripts/    run.sh, backend.sh
+examples/   runnable demos (python -m examples.quickstart)
 evals/      benchmarks (python -m evals.automl_benchmark)
 tests/      one module per area; `pytest` runs all
 docs/       PLAN.md (product design and roadmap)

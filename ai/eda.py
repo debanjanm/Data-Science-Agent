@@ -6,6 +6,8 @@ instead of calling them as LLM tools (no agent needed for basic profiling).
 
 import pandas as pd
 
+from etl.outliers import detect_outliers  # noqa: F401 (re-exported)
+
 
 def schema_overview(df: pd.DataFrame) -> pd.DataFrame:
     missing = df.isna().sum()
@@ -46,24 +48,6 @@ def top_correlated_pairs(corr: pd.DataFrame, n: int = 10) -> pd.DataFrame:
             pairs.append((cols[i], cols[j], float(corr.iloc[i, j])))
     pairs.sort(key=lambda p: abs(p[2]), reverse=True)
     return pd.DataFrame(pairs[:n], columns=["column_a", "column_b", "correlation"])
-
-
-def detect_outliers(df: pd.DataFrame, column: str) -> dict:
-    series = pd.to_numeric(df[column], errors="coerce").dropna()
-    if series.empty:
-        return {"column": column, "error": "no numeric values"}
-    q1, q3 = float(series.quantile(0.25)), float(series.quantile(0.75))
-    iqr = q3 - q1
-    lower, upper = q1 - 1.5 * iqr, q3 + 1.5 * iqr
-    outliers = series[(series < lower) | (series > upper)]
-    return {
-        "column": column,
-        "total_rows": int(len(series)),
-        "outlier_count": int(len(outliers)),
-        "outlier_pct": round(len(outliers) / len(series) * 100, 2),
-        "lower_fence": round(lower, 4),
-        "upper_fence": round(upper, 4),
-    }
 
 
 def rule_based_narrative(df: pd.DataFrame) -> list[str]:
