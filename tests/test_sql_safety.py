@@ -1,11 +1,11 @@
 """Runnable self-check for the Copilot's SQL sandboxing (Phase 3 hardening).
 
-    python -m tests.test_sql_safety
+python -m tests.test_sql_safety
 """
 
 import pandas as pd
 
-from agentic_ds.sql_pipeline import _run_sql
+from ai.sql_pipeline import _run_sql
 
 
 def test_select_allowed():

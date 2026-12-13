@@ -12,3 +12,7 @@ lightgbm
 shap
 langchain-openai
 langchain-core
+fastapi
+uvicorn
+python-multipart
+httpx

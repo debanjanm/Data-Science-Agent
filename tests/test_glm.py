@@ -7,7 +7,7 @@ right shape, and fitted coefficients recover known synthetic ground truth.
 import numpy as np
 import pandas as pd
 
-from agentic_ds import glm
+from ai import glm
 
 RNG = np.random.default_rng(42)
 
@@ -92,7 +92,10 @@ def test_interpret_excludes_alpha_and_const_from_significant_predictors():
     fit = glm.fit_glm(df, "y", ["x1"], "negative_binomial")
     summary = glm.summarize(fit, "negative_binomial")
     sentence = glm.interpret(summary)
-    assert "alpha" not in sentence.split("predictors (p < 0.05): ")[-1].split(".")[0] or "alpha" not in sentence
+    assert (
+        "alpha" not in sentence.split("predictors (p < 0.05): ")[-1].split(".")[0]
+        or "alpha" not in sentence
+    )
 
 
 def test_residuals_vs_fitted_matches_n_obs():

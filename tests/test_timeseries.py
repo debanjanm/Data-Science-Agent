@@ -1,12 +1,12 @@
 """Runnable self-check for the time-series module.
 
-    python -m tests.test_timeseries
+python -m tests.test_timeseries
 """
 
 import numpy as np
 import pandas as pd
 
-from agentic_ds import timeseries as ts
+from ai import timeseries as ts
 
 RNG = np.random.default_rng(3)
 

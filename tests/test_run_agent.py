@@ -11,7 +11,7 @@ exactly the kind of thing ponytail says needs one runnable check.
 import pandas as pd
 from langchain_core.messages import AIMessage
 
-from agentic_ds.agent_tools import build_tools, run_agent
+from ai.agent_tools import build_tools, run_agent
 
 DF = pd.DataFrame({"x": [1, 2, 3, 4, 5], "group": ["a", "a", "b", "b", "b"]})
 
@@ -46,38 +46,73 @@ def test_stops_immediately_with_no_tool_calls():
 
 
 def test_calls_requested_tool_then_returns_final_answer():
-    model = _FakeModel([
-        AIMessage(content="", tool_calls=[{"name": "get_schema_overview", "args": {}, "id": "call_1"}]),
-        AIMessage(content="This dataset has 2 columns: x (numeric) and group (categorical).", tool_calls=[]),
-    ])
+    model = _FakeModel(
+        [
+            AIMessage(
+                content="", tool_calls=[{"name": "get_schema_overview", "args": {}, "id": "call_1"}]
+            ),
+            AIMessage(
+                content="This dataset has 2 columns: x (numeric) and group (categorical).",
+                tool_calls=[],
+            ),
+        ]
+    )
     result = run_agent(DF, "test", model, "what columns does this have?")
     assert result["tool_calls"] == [{"tool": "get_schema_overview", "args": {}}]
     assert "2 columns" in result["answer"]
 
 
 def test_multiple_tool_calls_in_sequence():
-    model = _FakeModel([
-        AIMessage(content="", tool_calls=[{"name": "get_schema_overview", "args": {}, "id": "call_1"}]),
-        AIMessage(content="", tool_calls=[{"name": "compare_two_groups", "args": {"numeric_column": "x", "group_column": "group"}, "id": "call_2"}]),
-        AIMessage(content="Group b has a higher mean; not statistically significant at this sample size.", tool_calls=[]),
-    ])
+    model = _FakeModel(
+        [
+            AIMessage(
+                content="", tool_calls=[{"name": "get_schema_overview", "args": {}, "id": "call_1"}]
+            ),
+            AIMessage(
+                content="",
+                tool_calls=[
+                    {
+                        "name": "compare_two_groups",
+                        "args": {"numeric_column": "x", "group_column": "group"},
+                        "id": "call_2",
+                    }
+                ],
+            ),
+            AIMessage(
+                content="Group b has a higher mean; not statistically significant at this sample size.",
+                tool_calls=[],
+            ),
+        ]
+    )
     result = run_agent(DF, "test", model, "does x differ by group?")
-    assert [c["tool"] for c in result["tool_calls"]] == ["get_schema_overview", "compare_two_groups"]
+    assert [c["tool"] for c in result["tool_calls"]] == [
+        "get_schema_overview",
+        "compare_two_groups",
+    ]
     assert "significant" in result["answer"]
 
 
 def test_unknown_tool_name_returns_error_without_crashing():
-    model = _FakeModel([
-        AIMessage(content="", tool_calls=[{"name": "does_not_exist", "args": {}, "id": "call_1"}]),
-        AIMessage(content="I couldn't find that tool.", tool_calls=[]),
-    ])
+    model = _FakeModel(
+        [
+            AIMessage(
+                content="", tool_calls=[{"name": "does_not_exist", "args": {}, "id": "call_1"}]
+            ),
+            AIMessage(content="I couldn't find that tool.", tool_calls=[]),
+        ]
+    )
     result = run_agent(DF, "test", model, "question")
     assert result["answer"] == "I couldn't find that tool."
 
 
 def test_gives_up_after_max_tool_calls():
     # Always requests another tool call — never lets the loop finish naturally.
-    infinite = [AIMessage(content="", tool_calls=[{"name": "get_schema_overview", "args": {}, "id": f"call_{i}"}]) for i in range(20)]
+    infinite = [
+        AIMessage(
+            content="", tool_calls=[{"name": "get_schema_overview", "args": {}, "id": f"call_{i}"}]
+        )
+        for i in range(20)
+    ]
     model = _FakeModel(infinite)
     result = run_agent(DF, "test", model, "question")
     assert len(result["tool_calls"]) == 6  # MAX_TOOL_CALLS, didn't loop forever

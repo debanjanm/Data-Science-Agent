@@ -8,12 +8,14 @@ import numpy as np
 import pandas as pd
 from lifelines.datasets import load_rossi
 
-from agentic_ds import survival as sv
+from ai import survival as sv
 
 RNG = np.random.default_rng(11)
 
 
-def _simulate_cox_data(n: int, true_beta: float, baseline_hazard: float = 0.1, censor_time: float = 20.0):
+def _simulate_cox_data(
+    n: int, true_beta: float, baseline_hazard: float = 0.1, censor_time: float = 20.0
+):
     """Exponential-hazard Cox simulation: event time ~ Exp(baseline_hazard * exp(beta*x)),
     right-censored at a fixed time (a subject who hasn't had the event by
     then is recorded as censored, not observed to fail).
@@ -40,20 +42,26 @@ def test_logrank_distinguishes_genuinely_different_groups():
     n = 300
     duration_a = RNG.exponential(20, n)
     duration_b = RNG.exponential(20 / 3, n)
-    df = pd.DataFrame({
-        "duration": np.concatenate([duration_a, duration_b]),
-        "event": np.ones(2 * n, dtype=int),
-        "group": ["A"] * n + ["B"] * n,
-    })
+    df = pd.DataFrame(
+        {
+            "duration": np.concatenate([duration_a, duration_b]),
+            "event": np.ones(2 * n, dtype=int),
+            "group": ["A"] * n + ["B"] * n,
+        }
+    )
     result = sv.compare_groups(df, "duration", "event", "group")
     assert result["logrank"]["reject_null"] is True
-    assert result["logrank"]["p_value"] < 0.001  # 3x hazard difference should be obvious at n=300/group
+    assert (
+        result["logrank"]["p_value"] < 0.001
+    )  # 3x hazard difference should be obvious at n=300/group
 
 
 def test_logrank_no_difference_when_groups_are_identical():
     n = 200
     duration = RNG.exponential(20, 2 * n)
-    df = pd.DataFrame({"duration": duration, "event": np.ones(2 * n, dtype=int), "group": ["A"] * n + ["B"] * n})
+    df = pd.DataFrame(
+        {"duration": duration, "event": np.ones(2 * n, dtype=int), "group": ["A"] * n + ["B"] * n}
+    )
     result = sv.compare_groups(df, "duration", "event", "group")
     assert result["logrank"]["reject_null"] is False
 
@@ -72,7 +80,9 @@ def test_cox_on_real_rossi_data_matches_known_direction():
     # Sanity check against the well-known result on this famous dataset:
     # financial aid after release ('fin') reduces the hazard of rearrest.
     df = load_rossi()
-    summary = sv.fit_cox(df, "week", "arrest", ["fin", "age", "race", "wexp", "mar", "paro", "prio"])
+    summary = sv.fit_cox(
+        df, "week", "arrest", ["fin", "age", "race", "wexp", "mar", "paro", "prio"]
+    )
     fin_coef = next(c for c in summary["coefficients"] if c["term"] == "fin")
     assert fin_coef["hazard_ratio"] < 1  # aid lowers hazard
     assert fin_coef["p_value"] < 0.05

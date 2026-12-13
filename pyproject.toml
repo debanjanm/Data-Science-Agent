@@ -1,0 +1,31 @@
+[tool.black]
+line-length = 100
+target-version = ["py312"]
+
+[tool.isort]
+profile = "black"
+line_length = 100
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "ANN", "D", "C901"]
+# E501: black owns line length (long prompt strings stay as written).
+# D205/D415: docstrings exist everywhere; summary-line punctuation is not enforced.
+ignore = ["D203", "D213", "ANN401", "D107", "D105", "D205", "D415", "E501"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["ANN", "D"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+exclude = ["tests/"]

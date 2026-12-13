@@ -9,7 +9,7 @@ convergence diagnostics are actually reported.
 import numpy as np
 import pandas as pd
 
-from agentic_ds import bayesian as bys
+from ai import bayesian as bys
 
 RNG = np.random.default_rng(7)
 DRAWS, TUNE, CHAINS = 400, 400, 2  # low but not the UI default — keeps the test quick
@@ -28,7 +28,9 @@ def test_linear_recovers_known_coefficients():
     y = true_intercept + true_beta * x1 + RNG.normal(0, 1, n)
     df = pd.DataFrame({"x1": x1, "y": y})
 
-    idata = bys.fit_bayesian(df, "y", ["x1"], "linear", draws=DRAWS, tune=TUNE, chains=CHAINS, seed=7)
+    idata = bys.fit_bayesian(
+        df, "y", ["x1"], "linear", draws=DRAWS, tune=TUNE, chains=CHAINS, seed=7
+    )
     summary = bys.summarize(idata)
     coefs = {c["term"]: c["mean"] for c in summary["coefficients"]}
 
@@ -46,7 +48,9 @@ def test_logistic_recovers_known_coefficients():
     y = RNG.binomial(1, p)
     df = pd.DataFrame({"x1": x1, "y": y})
 
-    idata = bys.fit_bayesian(df, "y", ["x1"], "logistic", draws=DRAWS, tune=TUNE, chains=CHAINS, seed=7)
+    idata = bys.fit_bayesian(
+        df, "y", ["x1"], "logistic", draws=DRAWS, tune=TUNE, chains=CHAINS, seed=7
+    )
     summary = bys.summarize(idata)
     coefs = {c["term"]: c["mean"] for c in summary["coefficients"]}
 
@@ -63,7 +67,9 @@ def test_poisson_recovers_known_coefficients():
     y = RNG.poisson(mu)
     df = pd.DataFrame({"x1": x1, "y": y})
 
-    idata = bys.fit_bayesian(df, "y", ["x1"], "poisson", draws=DRAWS, tune=TUNE, chains=CHAINS, seed=7)
+    idata = bys.fit_bayesian(
+        df, "y", ["x1"], "poisson", draws=DRAWS, tune=TUNE, chains=CHAINS, seed=7
+    )
     summary = bys.summarize(idata)
     coefs = {c["term"]: c["mean"] for c in summary["coefficients"]}
 
@@ -76,7 +82,9 @@ def test_posterior_predictive_samples_are_plausible():
     x1 = RNG.normal(0, 1, n)
     y = 3 + 2 * x1 + RNG.normal(0, 1, n)
     df = pd.DataFrame({"x1": x1, "y": y})
-    idata = bys.fit_bayesian(df, "y", ["x1"], "linear", draws=DRAWS, tune=TUNE, chains=CHAINS, seed=7)
+    idata = bys.fit_bayesian(
+        df, "y", ["x1"], "linear", draws=DRAWS, tune=TUNE, chains=CHAINS, seed=7
+    )
     samples = bys.posterior_predictive_samples(idata, n=200, seed=7)
     assert len(samples) == 200
     assert abs(samples.mean() - y.mean()) < 1.5  # simulated outcomes in the right ballpark
