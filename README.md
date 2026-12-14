@@ -85,6 +85,7 @@ backend/    FastAPI service over etl/ and ai/ (app/main.py, routes.py, store.py)
 frontend/   Streamlit app (app.py, app_pages/, theme, .streamlit/)
 scripts/    run.sh, backend.sh
 examples/   runnable demos (python -m examples.quickstart)
+nbs/        notebooks to explore ai/ and etl/ without the UI (nbs/README.md)
 evals/      benchmarks (python -m evals.automl_benchmark)
 tests/      one module per area; `pytest` runs all
 docs/       PLAN.md (product design and roadmap)
