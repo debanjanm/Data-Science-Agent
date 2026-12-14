@@ -8,30 +8,32 @@ single LLM call is all this narrative feature needs today.
 """
 
 import logging
-import os
 
 from langchain_core.language_models import BaseChatModel
+
+from ai.config import get_settings
 
 logger = logging.getLogger(__name__)
 
 
 def narrative_available() -> bool:
     """Whether `OPENROUTER_API_KEY` is set, i.e. AI features can run."""
-    return bool(os.environ.get("OPENROUTER_API_KEY"))
+    return get_settings().llm_configured
 
 
 def get_chat_model(temperature: float = 0.3) -> BaseChatModel | None:
     """A plain LangChain chat model, or None if no API key is set. Shared by
     the narrative helper below and the Copilot page's NL-to-SQL pipeline.
     """
-    if not narrative_available():
+    settings = get_settings()
+    if settings.openrouter_api_key is None or not settings.llm_configured:
         return None
     from langchain_openai import ChatOpenAI
 
     return ChatOpenAI(
-        model=os.environ.get("AGENTIC_DS_MODEL", "openai/gpt-4o-mini"),
-        api_key=os.environ["OPENROUTER_API_KEY"],
-        base_url="https://openrouter.ai/api/v1",
+        model=settings.agentic_ds_model,
+        api_key=settings.openrouter_api_key,
+        base_url=settings.openrouter_base_url,
         temperature=temperature,
     )
 
