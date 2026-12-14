@@ -24,6 +24,7 @@ convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["ANN", "D"]
+"nbs/*" = ["ANN", "D", "E402"]
 
 [tool.mypy]
 python_version = "3.12"
